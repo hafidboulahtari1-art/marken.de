@@ -50,7 +50,7 @@
       font-size: clamp(1.1rem, 2.5vw, 1.75rem);
       font-weight: 900;
       letter-spacing: clamp(2px, 1.2vw, 12px);
-      padding: 9px 84px 9px 10px;
+      padding: 9px 104px 9px 10px;
       text-transform: uppercase;
       border-bottom: 2px solid #0f5132;
       white-space: nowrap;
@@ -142,6 +142,16 @@
       color: #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
       white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    thead tr.col-headers th.col-header-press {
+      filter: brightness(1.15);
+      box-shadow: inset 0 0 0 2px #fde047;
     }
 
     .col-size,
@@ -167,6 +177,7 @@
     thead tr.col-headers th.col-size {
       z-index: 30;
       background: linear-gradient(180deg, #ff5722, #e64a19);
+      cursor: default;
     }
 
     .name-input {
@@ -405,8 +416,16 @@
       color: #ffffff;
       font-size: 1.05rem;
       font-weight: 700;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       line-height: 1.45;
+    }
+
+    .code-error {
+      color: #f87171;
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 20px;
+      margin-bottom: 10px;
     }
 
     .form-field {
@@ -418,8 +437,9 @@
       color: #fff;
       padding: 0 10px;
       font-size: 0.95rem;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       outline: none;
+      text-align: center;
     }
 
     .form-field:focus {
@@ -472,7 +492,7 @@
     <div class="header-title">
       LAGERBESTAND
       <div class="header-actions">
-        <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="openAddColModal()">+ Spalte</button>
+        <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="requestAddColCode()">+ Spalte</button>
         <button type="button" class="icon-header-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
       </div>
     </div>
@@ -492,11 +512,24 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة عمود جديد بسهولة -->
+  <!-- نافذة إدخال الكود 0001 لإضافة عمود -->
+  <div id="code-add-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeCodeAddModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <p class="modal-text">Code eingeben (0001)</p>
+      <input type="password" id="add-col-code-input" class="form-field" inputmode="numeric" maxlength="10" placeholder="0001" onkeydown="handleCodeEnter(event, 'add')">
+      <div class="code-error" id="add-code-error"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-cancel" onclick="closeCodeAddModal()">Abbrechen</button>
+        <button type="button" class="modal-btn modal-add" onclick="verifyAddColCode()">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة عمود جديد -->
   <div id="add-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeAddColModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <p class="modal-text">Neue Spalte hinzufügen</p>
-      <input type="text" id="new-col-name" class="form-field" placeholder="Spaltenname (z.B. Tic's-S60)">
+      <input type="text" id="new-col-name" class="form-field" placeholder="Spaltenname (z.B. Tic's-S60)" onkeydown="if(event.key==='Enter')confirmAddColumn()">
       <div class="color-choices" id="color-choices"></div>
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-cancel" onclick="closeAddColModal()">Abbrechen</button>
@@ -505,7 +538,20 @@
     </div>
   </div>
 
-  <!-- نافذة الضغط المطول -->
+  <!-- نافذة الضغط المطول على اسم العمود لحذفه بالكود 0001 -->
+  <div id="delete-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeDeleteColModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <p class="modal-text" id="delete-col-title">Spalte löschen</p>
+      <input type="password" id="delete-col-code-input" class="form-field" inputmode="numeric" maxlength="10" placeholder="Code 0001 eingeben" onkeydown="handleCodeEnter(event, 'delete')">
+      <div class="code-error" id="delete-code-error"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-cancel" onclick="closeDeleteColModal()">Abbrechen</button>
+        <button type="button" class="modal-btn modal-confirm" onclick="confirmDeleteColumn()">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الضغط المطول على خلية العدد -->
   <div id="cell-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeCellModal()">
     <div class="cell-modal-box" onclick="event.stopPropagation()">
       <div class="cell-modal-title" id="cell-modal-title">04L - Credo Boxen</div>
@@ -529,6 +575,8 @@
   </div>
 
   <script>
+    const ACCESS_CODE = '0001';
+
     const rows = [
       { id: '04', num: '04', short: '04L', unit: 'Lieter', isPallet: false },
       { id: '12', num: '12', short: '12L', unit: 'Lieter', isPallet: false },
@@ -554,10 +602,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v8';
-    const NAMES_KEY = 'lagerbestand_names_v8';
-    const HISTORY_KEY = 'lagerbestand_history_v8';
-    const COLS_KEY = 'lagerbestand_cols_v8';
+    const DATA_KEY = 'lagerbestand_data_v9';
+    const NAMES_KEY = 'lagerbestand_names_v9';
+    const HISTORY_KEY = 'lagerbestand_history_v9';
+    const COLS_KEY = 'lagerbestand_cols_v9';
 
     let columns = [];
     let stockData = {};
@@ -565,6 +613,7 @@
     let historyData = {};
     let activeCellKey = null;
     let activeCellColId = null;
+    let targetDeleteColId = null;
     let lastEditedTimer = null;
     let orderedInputKeys = [];
     let selectedColorIndex = 0;
@@ -639,20 +688,20 @@
       }, 3500);
     }
 
-    function attachLongPress(el, key, colId, titleText) {
+    function attachLongPress(el, onLongPress, pressClass = 'pressing') {
       let timer = null;
 
       const startPress = () => {
-        el.classList.add('pressing');
+        el.classList.add(pressClass);
         timer = setTimeout(() => {
-          el.classList.remove('pressing');
-          openCellModal(key, colId, titleText);
+          el.classList.remove(pressClass);
+          onLongPress();
         }, 500);
       };
 
       const cancelPress = () => {
         clearTimeout(timer);
-        el.classList.remove('pressing');
+        el.classList.remove(pressClass);
       };
 
       el.addEventListener('pointerdown', e => {
@@ -664,7 +713,7 @@
       el.addEventListener('pointercancel', cancelPress);
       el.addEventListener('contextmenu', e => {
         e.preventDefault();
-        openCellModal(key, colId, titleText);
+        onLongPress();
       });
     }
 
@@ -677,7 +726,7 @@
       `).join('');
 
       const headerCellsHtml = columns.map(col => `
-        <th style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});">
+        <th id="col_th_${col.id}" style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});">
           ${col.name}
         </th>
       `).join('');
@@ -692,6 +741,13 @@
           ${headerCellsHtml}
         </tr>
       `;
+
+      columns.forEach(col => {
+        const thEl = document.getElementById(`col_th_${col.id}`);
+        if (thEl) {
+          attachLongPress(thEl, () => openDeleteColModal(col.id), 'col-header-press');
+        }
+      });
     }
 
     function renderTable() {
@@ -742,13 +798,43 @@
 
           const totalEl = td.querySelector(`#total_${key}`);
           styleTotalElement(totalEl, col.id, val);
-          attachLongPress(totalEl, key, col.id, `${row.short} - ${col.name}`);
+          attachLongPress(totalEl, () => openCellModal(key, col.id, `${row.short} - ${col.name}`), 'pressing');
         });
 
         tbody.appendChild(tr);
       });
 
       applyNames();
+    }
+
+    /* كود 0001 لإضافة عمود */
+    function requestAddColCode() {
+      document.getElementById('add-col-code-input').value = '';
+      document.getElementById('add-code-error').textContent = '';
+      document.getElementById('code-add-modal').classList.add('open');
+      setTimeout(() => document.getElementById('add-col-code-input').focus(), 50);
+    }
+
+    function closeCodeAddModal() {
+      document.getElementById('code-add-modal').classList.remove('open');
+    }
+
+    function verifyAddColCode() {
+      const code = document.getElementById('add-col-code-input').value.trim();
+      if (code !== ACCESS_CODE) {
+        document.getElementById('add-code-error').textContent = 'Code falsch';
+        return;
+      }
+      closeCodeAddModal();
+      openAddColModal();
+    }
+
+    function handleCodeEnter(event, mode) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (mode === 'add') verifyAddColCode();
+        if (mode === 'delete') confirmDeleteColumn();
+      }
     }
 
     function renderColorChoices() {
@@ -807,6 +893,48 @@
       saveColumns();
       saveData();
       closeAddColModal();
+      renderTable();
+    }
+
+    /* ضغط مطول على اسم العمود لحذفه بالكود 0001 */
+    function openDeleteColModal(colId) {
+      if (columns.length <= 1) return;
+      const col = getColumnById(colId);
+      targetDeleteColId = colId;
+      document.getElementById('delete-col-title').textContent = `Spalte "${col.name}" löschen`;
+      document.getElementById('delete-col-code-input').value = '';
+      document.getElementById('delete-code-error').textContent = '';
+      document.getElementById('delete-col-modal').classList.add('open');
+      setTimeout(() => document.getElementById('delete-col-code-input').focus(), 50);
+    }
+
+    function closeDeleteColModal() {
+      document.getElementById('delete-col-modal').classList.remove('open');
+      targetDeleteColId = null;
+    }
+
+    function confirmDeleteColumn() {
+      if (!targetDeleteColId) return;
+      const code = document.getElementById('delete-col-code-input').value.trim();
+      if (code !== ACCESS_CODE) {
+        document.getElementById('delete-code-error').textContent = 'Code falsch';
+        return;
+      }
+
+      const colIdToRemove = targetDeleteColId;
+      columns = columns.filter(c => c.id !== colIdToRemove);
+      delete namesData[colIdToRemove];
+
+      rows.forEach(r => {
+        const key = `${r.id}_${colIdToRemove}`;
+        delete stockData[key];
+        delete historyData[key];
+      });
+
+      saveColumns();
+      saveData();
+      localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
+      closeDeleteColModal();
       renderTable();
     }
 
