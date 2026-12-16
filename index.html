@@ -230,16 +230,26 @@
       transition: background-color 0.25s;
     }
 
-    /* خلية غير متاحة لهذا الحجم في هذا العمود */
+    /* خلية غير متاحة: تحتفظ بحدود العمود وبشكل متناسق مع علامة عدم التوفر */
     .data-cell.disabled-cell {
-      background-color: #6b7280;
+      background-color: #23272f;
       pointer-events: none;
       user-select: none;
     }
 
-    .disabled-placeholder {
-      height: 58px;
+    .disabled-box {
+      height: 64px;
       width: 100%;
+      border: 1px dashed #475569;
+      border-radius: 5px;
+      background-color: rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 2px;
     }
 
     .data-cell.last-edited {
@@ -588,6 +598,7 @@
 
   <script>
     const ACCESS_CODE = '0001';
+    const UNAVAILABLE_SYMBOL = '—';
 
     /* الأحجام المسموحة لكل نوع عمود حسب الاسم */
     const ALLOWED_SIZES_BY_NAME = {
@@ -625,10 +636,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v11';
-    const NAMES_KEY = 'lagerbestand_names_v11';
-    const HISTORY_KEY = 'lagerbestand_history_v11';
-    const COLS_KEY = 'lagerbestand_cols_v11';
+    const DATA_KEY = 'lagerbestand_data_v12';
+    const NAMES_KEY = 'lagerbestand_names_v12';
+    const HISTORY_KEY = 'lagerbestand_history_v12';
+    const COLS_KEY = 'lagerbestand_cols_v12';
 
     let columns = [];
     let stockData = {};
@@ -823,7 +834,7 @@
 
           if (!enabled) {
             td.className = 'data-cell disabled-cell';
-            td.innerHTML = `<div class="disabled-placeholder" aria-hidden="true"></div>`;
+            td.innerHTML = `<div class="disabled-box" aria-label="Nicht verfügbar">${UNAVAILABLE_SYMBOL}</div>`;
             tr.appendChild(td);
             return;
           }
@@ -1258,9 +1269,14 @@
         columns.forEach(col => {
           const enabled = isRowEnabledForCol(row, col);
           if (!enabled) {
-            ctx.fillStyle = '#6b7280';
+            ctx.fillStyle = '#23272f';
             ctx.fillRect(xCursor, y, col.width, rowH);
             ctx.strokeRect(xCursor, y, col.width, rowH);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '800 18px "Segoe UI", Arial, sans-serif';
+            ctx.fillText(UNAVAILABLE_SYMBOL, xCursor + col.width / 2, y + rowH / 2 + 1);
+
             xCursor += col.width;
             return;
           }
