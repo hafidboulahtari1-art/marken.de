@@ -230,6 +230,18 @@
       transition: background-color 0.25s;
     }
 
+    /* خلية غير متاحة لهذا الحجم في هذا العمود */
+    .data-cell.disabled-cell {
+      background-color: #6b7280;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .disabled-placeholder {
+      height: 58px;
+      width: 100%;
+    }
+
     .data-cell.last-edited {
       background-color: #363d4a;
       box-shadow: inset 0 0 0 2px #fbbf24;
@@ -529,7 +541,7 @@
   <div id="add-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeAddColModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <p class="modal-text">Neue Spalte hinzufügen</p>
-      <input type="text" id="new-col-name" class="form-field" placeholder="Spaltenname (z.B. Tic's-S60)" onkeydown="if(event.key==='Enter')confirmAddColumn()">
+      <input type="text" id="new-col-name" class="form-field" placeholder="Spaltenname (z.B. Coolguard)" onkeydown="if(event.key==='Enter')confirmAddColumn()">
       <div class="color-choices" id="color-choices"></div>
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-cancel" onclick="closeAddColModal()">Abbrechen</button>
@@ -577,6 +589,12 @@
   <script>
     const ACCESS_CODE = '0001';
 
+    /* الأحجام المسموحة لكل نوع عمود حسب الاسم */
+    const ALLOWED_SIZES_BY_NAME = {
+      'coolguard': ['12', '28', '56', '96'],
+      'nested credo': ['04', '12', '28', '56']
+    };
+
     const rows = [
       { id: '04', num: '04', short: '04L', unit: 'Lieter', isPallet: false },
       { id: '12', num: '12', short: '12L', unit: 'Lieter', isPallet: false },
@@ -607,10 +625,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v10';
-    const NAMES_KEY = 'lagerbestand_names_v10';
-    const HISTORY_KEY = 'lagerbestand_history_v10';
-    const COLS_KEY = 'lagerbestand_cols_v10';
+    const DATA_KEY = 'lagerbestand_data_v11';
+    const NAMES_KEY = 'lagerbestand_names_v11';
+    const HISTORY_KEY = 'lagerbestand_history_v11';
+    const COLS_KEY = 'lagerbestand_cols_v11';
 
     let columns = [];
     let stockData = {};
@@ -625,6 +643,18 @@
 
     function getColumnById(colId) {
       return columns.find(c => c.id === colId) || columns[0];
+    }
+
+    function getEffectiveColLabel(col) {
+      const typedName = (namesData[col.id] || '').trim();
+      return typedName || col.name || '';
+    }
+
+    function isRowEnabledForCol(row, col) {
+      const labelKey = getEffectiveColLabel(col).trim().toLowerCase();
+      const allowedList = ALLOWED_SIZES_BY_NAME[labelKey];
+      if (!allowedList) return true;
+      return allowedList.includes(row.id);
     }
 
     function loadData() {
@@ -664,6 +694,7 @@
         namesData[c.id] = el ? el.value.trim() : '';
       });
       localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
+      renderTable();
     }
 
     function applyNames() {
@@ -758,6 +789,12 @@
     }
 
     function renderTable() {
+      const activeId = document.activeElement && document.activeElement.id ? document.activeElement.id : null;
+      const selStart = document.activeElement && typeof document.activeElement.selectionStart === 'number'
+        ? document.activeElement.selectionStart : null;
+      const selEnd = document.activeElement && typeof document.activeElement.selectionEnd === 'number'
+        ? document.activeElement.selectionEnd : null;
+
       renderHeader();
       const tbody = document.getElementById('table-body');
       tbody.innerHTML = '';
@@ -780,11 +817,20 @@
 
         columns.forEach(col => {
           const key = `${row.id}_${col.id}`;
+          const enabled = isRowEnabledForCol(row, col);
+          const td = document.createElement('td');
+          td.id = `cell_${key}`;
+
+          if (!enabled) {
+            td.className = 'data-cell disabled-cell';
+            td.innerHTML = `<div class="disabled-placeholder" aria-hidden="true"></div>`;
+            tr.appendChild(td);
+            return;
+          }
+
           orderedInputKeys.push(key);
           const val = stockData[key] || 0;
-          const td = document.createElement('td');
           td.className = 'data-cell';
-          td.id = `cell_${key}`;
 
           td.innerHTML = `
             <div class="total-display" id="total_${key}">${val}</div>
@@ -812,6 +858,16 @@
       });
 
       applyNames();
+
+      if (activeId) {
+        const restored = document.getElementById(activeId);
+        if (restored && typeof restored.focus === 'function') {
+          restored.focus();
+          if (selStart !== null && selEnd !== null && typeof restored.setSelectionRange === 'function') {
+            try { restored.setSelectionRange(selStart, selEnd); } catch {}
+          }
+        }
+      }
     }
 
     function requestAddColCode() {
@@ -968,6 +1024,7 @@
 
     function addValue(key, colId, moveNext = false, reverse = false) {
       const inputEl = document.getElementById(`input_${key}`);
+      if (!inputEl) return;
       const raw = inputEl.value.trim();
       const prev = stockData[key] || 0;
 
@@ -1199,6 +1256,15 @@
 
         xCursor = sizeColW;
         columns.forEach(col => {
+          const enabled = isRowEnabledForCol(row, col);
+          if (!enabled) {
+            ctx.fillStyle = '#6b7280';
+            ctx.fillRect(xCursor, y, col.width, rowH);
+            ctx.strokeRect(xCursor, y, col.width, rowH);
+            xCursor += col.width;
+            return;
+          }
+
           const val = stockData[`${row.id}_${col.id}`] || 0;
           ctx.fillStyle = '#2c313a';
           ctx.fillRect(xCursor, y, col.width, rowH);
