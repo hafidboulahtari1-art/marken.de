@@ -512,11 +512,11 @@
     </div>
   </div>
 
-  <!-- نافذة إدخال الكود 0001 لإضافة عمود -->
+  <!-- نافذة إدخال الرمز السري لإضافة عمود -->
   <div id="code-add-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeCodeAddModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <p class="modal-text">Code eingeben (0001)</p>
-      <input type="password" id="add-col-code-input" class="form-field" inputmode="numeric" maxlength="10" placeholder="0001" onkeydown="handleCodeEnter(event, 'add')">
+      <p class="modal-text">Code eingeben</p>
+      <input type="password" id="add-col-code-input" class="form-field" inputmode="numeric" maxlength="10" placeholder="••••" onkeydown="handleCodeEnter(event, 'add')">
       <div class="code-error" id="add-code-error"></div>
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-cancel" onclick="closeCodeAddModal()">Abbrechen</button>
@@ -538,11 +538,11 @@
     </div>
   </div>
 
-  <!-- نافذة الضغط المطول على اسم العمود لحذفه بالكود 0001 -->
+  <!-- نافذة الضغط المطول على اسم العمود لحذفه بالرمز السري -->
   <div id="delete-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeDeleteColModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <p class="modal-text" id="delete-col-title">Spalte löschen</p>
-      <input type="password" id="delete-col-code-input" class="form-field" inputmode="numeric" maxlength="10" placeholder="Code 0001 eingeben" onkeydown="handleCodeEnter(event, 'delete')">
+      <input type="password" id="delete-col-code-input" class="form-field" inputmode="numeric" maxlength="10" placeholder="••••" onkeydown="handleCodeEnter(event, 'delete')">
       <div class="code-error" id="delete-code-error"></div>
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-cancel" onclick="closeDeleteColModal()">Abbrechen</button>
@@ -588,11 +588,16 @@
       { id: 'full_pallet', label: 'Full Pallet', short: 'Full Pallet', isPallet: true }
     ];
 
+    function calcColWidth(name) {
+      const len = (name || '').trim().length;
+      return Math.max(78, Math.min(140, len * 8.2 + 22));
+    }
+
     const defaultColumns = [
-      { id: 'credo', name: 'Credo Boxen', width: 120, colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
-      { id: 's4',    name: "Tic's-S4",    width: 98,  colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
-      { id: '20m',   name: "Tic's-20M",   width: 106, colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
-      { id: 's22',   name: "Tic's-S22",   width: 100, colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
+      { id: 'credo', name: 'Credo Boxen', width: calcColWidth('Credo Boxen'), colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
+      { id: 's4',    name: "Tic's-S4",    width: calcColWidth("Tic's-S4"),    colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
+      { id: '20m',   name: "Tic's-20M",   width: calcColWidth("Tic's-20M"),   colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
+      { id: 's22',   name: "Tic's-S22",   width: calcColWidth("Tic's-S22"),   colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
     ];
 
     const colorPresets = [
@@ -602,10 +607,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v9';
-    const NAMES_KEY = 'lagerbestand_names_v9';
-    const HISTORY_KEY = 'lagerbestand_history_v9';
-    const COLS_KEY = 'lagerbestand_cols_v9';
+    const DATA_KEY = 'lagerbestand_data_v10';
+    const NAMES_KEY = 'lagerbestand_names_v10';
+    const HISTORY_KEY = 'lagerbestand_history_v10';
+    const COLS_KEY = 'lagerbestand_cols_v10';
 
     let columns = [];
     let stockData = {};
@@ -625,9 +630,11 @@
     function loadData() {
       try {
         const savedCols = JSON.parse(localStorage.getItem(COLS_KEY));
-        columns = Array.isArray(savedCols) && savedCols.length ? savedCols : [...defaultColumns];
+        columns = Array.isArray(savedCols) && savedCols.length
+          ? savedCols.map(c => ({ ...c, width: calcColWidth(c.name) }))
+          : defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
       } catch {
-        columns = [...defaultColumns];
+        columns = defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
       }
       try { stockData = JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { stockData = {}; }
       try { namesData = JSON.parse(localStorage.getItem(NAMES_KEY)) || {}; } catch { namesData = {}; }
@@ -807,7 +814,6 @@
       applyNames();
     }
 
-    /* كود 0001 لإضافة عمود */
     function requestAddColCode() {
       document.getElementById('add-col-code-input').value = '';
       document.getElementById('add-code-error').textContent = '';
@@ -873,12 +879,11 @@
 
       const preset = colorPresets[selectedColorIndex] || colorPresets[0];
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
-      const calcWidth = Math.max(98, Math.min(150, name.length * 10 + 30));
 
       columns.push({
         id: slug,
         name: name,
-        width: calcWidth,
+        width: calcColWidth(name),
         colorTop: preset.top,
         colorBot: preset.bot,
         activeColor: preset.active
@@ -896,7 +901,6 @@
       renderTable();
     }
 
-    /* ضغط مطول على اسم العمود لحذفه بالكود 0001 */
     function openDeleteColModal(colId) {
       if (columns.length <= 1) return;
       const col = getColumnById(colId);
