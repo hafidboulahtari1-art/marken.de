@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#16a34a">
+  <title>LAGERBESTAND</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #12151a;
+      color: #ffffff;
+    }
+
+    body {
+      padding: 6px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 960px;
+      height: 100%;
+      background-color: #1c2026;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      border: 2px solid #475569;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-title {
+      position: relative;
+      flex-shrink: 0;
+      background-color: #16a34a;
+      color: #ffffff;
+      text-align: center;
+      font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+      font-weight: 900;
+      letter-spacing: clamp(2px, 1.2vw, 12px);
+      padding: 9px 84px 9px 10px;
+      text-transform: uppercase;
+      border-bottom: 2px solid #0f5132;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 5px;
+      letter-spacing: 0;
+    }
+
+    .icon-header-btn {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .icon-header-btn:hover {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .datetime-bar {
+      flex-shrink: 0;
+      background-color: #232830;
+      color: #e2e8f0;
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-bottom: 2px solid #475569;
+    }
+
+    .table-wrapper {
+      flex: 1;
+      width: 100%;
+      overflow: auto;
+      position: relative;
+      background-color: #262b33;
+    }
+
+    table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th, td {
+      border-right: 2px solid #64748b;
+      border-bottom: 2px solid #64748b;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    thead tr.name-row th,
+    thead tr.name-row td {
+      position: sticky;
+      top: 0;
+      z-index: 22;
+      background-color: #1a1e24;
+      padding: 4px;
+      border-top: 2px solid #64748b;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    thead tr.col-headers th {
+      position: sticky;
+      top: 38px;
+      z-index: 20;
+      padding: 8px 4px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .col-size,
+    .size-cell,
+    .name-label-cell {
+      position: sticky;
+      left: 0;
+      width: 104px;
+      min-width: 104px;
+      max-width: 104px;
+      border-left: 2px solid #64748b;
+      white-space: nowrap;
+    }
+
+    thead tr.name-row th.name-label-cell {
+      z-index: 32;
+      background-color: #2b303a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    thead tr.col-headers th.col-size {
+      z-index: 30;
+      background: linear-gradient(180deg, #ff5722, #e64a19);
+    }
+
+    .name-input {
+      width: 100%;
+      height: 28px;
+      background-color: #050608;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      padding: 0 3px;
+    }
+
+    .name-input:focus { border-color: #22c55e; }
+
+    .size-cell {
+      z-index: 10;
+      background-color: #262b33;
+      padding: 5px 3px;
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .size-num {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.05;
+    }
+
+    .size-unit {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .size-pallet {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .data-cell {
+      background-color: #2c313a;
+      padding: 4px;
+      transition: background-color 0.25s;
+    }
+
+    .data-cell.last-edited {
+      background-color: #363d4a;
+      box-shadow: inset 0 0 0 2px #fbbf24;
+    }
+
+    .total-display {
+      position: relative;
+      background-color: #050608;
+      color: #ffffff;
+      border: 1px solid #475569;
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding: 4px 0;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.25s;
+    }
+
+    .total-display.last-edited-badge {
+      border-color: #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+    }
+
+    .total-display.pressing {
+      transform: scale(0.96);
+      border-color: #f59e0b;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .qty-input {
+      width: 100%;
+      height: 30px;
+      background-color: #0b0d10;
+      border: 1px solid #4b5563;
+      border-radius: 4px;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .qty-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .qty-input[type=number] { -moz-appearance: textfield; }
+
+    .add-btn {
+      width: 28px;
+      min-width: 28px;
+      height: 30px;
+      background-color: #34d399;
+      color: #06281e;
+      border: none;
+      border-radius: 4px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .add-btn:hover { background-color: #10b981; }
+    .add-btn:active { transform: scale(0.92); }
+
+    .footer-actions {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px;
+      background-color: #1c2026;
+      border-top: 2px solid #475569;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 10px 6px;
+      border: none;
+      border-radius: 7px;
+      font-size: clamp(0.78rem, 2.3vw, 0.98rem);
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-save     { background: linear-gradient(180deg, #f59e0b, #d97706); }
+    .btn-reset    { background: linear-gradient(180deg, #ef4444, #dc2626); }
+    .btn-whatsapp { background: linear-gradient(180deg, #22c55e, #16a34a); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .cell-modal-box {
+      background: #141923;
+      border: 3px solid #f59e0b;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 94%;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+    }
+
+    .cell-modal-title {
+      color: #fbbf24;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+      letter-spacing: 0.4px;
+    }
+
+    .cell-menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .cell-btn-large {
+      width: 100%;
+      padding: 17px 14px;
+      border: none;
+      border-radius: 10px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .cell-btn-large:hover { filter: brightness(1.06); }
+    .cell-btn-large:active { transform: scale(0.98); }
+
+    .btn-delete-last { background-color: #1d63dc; }
+    .btn-set-zero    { background-color: #d91c1c; }
+    .btn-cancel-cell { background-color: #6b7280; }
+
+    .modal-box {
+      background: #1c2026;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-text {
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .form-field {
+      width: 100%;
+      height: 38px;
+      background: #0b0d10;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      color: #fff;
+      padding: 0 10px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .form-field:focus {
+      border-color: #22c55e;
+    }
+
+    .color-choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .color-chip {
+      height: 32px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-chip.selected {
+      border-color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .modal-cancel { background: #374151; }
+    .modal-confirm { background: #dc2626; }
+    .modal-add { background: #16a34a; }
+  </style>
+</head>
+<body>
+
+  <div class="app-container" id="app-root">
+    <div class="header-title">
+      LAGERBESTAND
+      <div class="header-actions">
+        <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="openAddColModal()">+ Spalte</button>
+        <button type="button" class="icon-header-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
+      </div>
+    </div>
+    <div class="datetime-bar" id="datetime-display">Lade Datum und Uhrzeit...</div>
+
+    <div class="table-wrapper" id="table-wrapper">
+      <table>
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-actions">
+      <button type="button" class="action-btn btn-save" onclick="savePortraitImage(false)">Bild speichern</button>
+      <button type="button" class="action-btn btn-reset" onclick="resetAll()">RESET</button>
+      <button type="button" class="action-btn btn-whatsapp" onclick="savePortraitImage(true)">WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة عمود جديد بسهولة -->
+  <div id="add-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeAddColModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <p class="modal-text">Neue Spalte hinzufügen</p>
+      <input type="text" id="new-col-name" class="form-field" placeholder="Spaltenname (z.B. Tic's-S60)">
+      <div class="color-choices" id="color-choices"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-cancel" onclick="closeAddColModal()">Abbrechen</button>
+        <button type="button" class="modal-btn modal-add" onclick="confirmAddColumn()">Hinzufügen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الضغط المطول -->
+  <div id="cell-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeCellModal()">
+    <div class="cell-modal-box" onclick="event.stopPropagation()">
+      <div class="cell-modal-title" id="cell-modal-title">04L - Credo Boxen</div>
+      <div class="cell-menu-stack">
+        <button type="button" class="cell-btn-large btn-delete-last" onclick="undoLastCellValue()">Letzten löschen</button>
+        <button type="button" class="cell-btn-large btn-set-zero" onclick="clearCurrentCell()">Auf 0 setzen</button>
+        <button type="button" class="cell-btn-large btn-cancel-cell" onclick="closeCellModal()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد RESET -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <p class="modal-text">Möchten Sie wirklich alle Werte und Namen zurücksetzen?</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-cancel" onclick="closeResetModal()">Abbrechen</button>
+        <button type="button" class="modal-btn modal-confirm" onclick="confirmResetAll()">RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rows = [
+      { id: '04', num: '04', short: '04L', unit: 'Lieter', isPallet: false },
+      { id: '12', num: '12', short: '12L', unit: 'Lieter', isPallet: false },
+      { id: '16', num: '16', short: '16L', unit: 'Lieter', isPallet: false },
+      { id: '28', num: '28', short: '28L', unit: 'Lieter', isPallet: false },
+      { id: '56', num: '56', short: '56L', unit: 'Lieter', isPallet: false },
+      { id: '96', num: '96', short: '96L', unit: 'Lieter', isPallet: false },
+      { id: 'half_pallet', label: 'Half Pallet', short: 'Half Pallet', isPallet: true },
+      { id: 'full_pallet', label: 'Full Pallet', short: 'Full Pallet', isPallet: true }
+    ];
+
+    const defaultColumns = [
+      { id: 'credo', name: 'Credo Boxen', width: 120, colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
+      { id: 's4',    name: "Tic's-S4",    width: 98,  colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
+      { id: '20m',   name: "Tic's-20M",   width: 106, colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
+      { id: 's22',   name: "Tic's-S22",   width: 100, colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
+    ];
+
+    const colorPresets = [
+      { top: '#8b5cf6', bot: '#6d28d9', active: '#c4b5fd' },
+      { top: '#eab308', bot: '#ca8a04', active: '#fde047' },
+      { top: '#06b6d4', bot: '#0891b2', active: '#67e8f9' },
+      { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
+    ];
+
+    const DATA_KEY = 'lagerbestand_data_v8';
+    const NAMES_KEY = 'lagerbestand_names_v8';
+    const HISTORY_KEY = 'lagerbestand_history_v8';
+    const COLS_KEY = 'lagerbestand_cols_v8';
+
+    let columns = [];
+    let stockData = {};
+    let namesData = {};
+    let historyData = {};
+    let activeCellKey = null;
+    let activeCellColId = null;
+    let lastEditedTimer = null;
+    let orderedInputKeys = [];
+    let selectedColorIndex = 0;
+
+    function getColumnById(colId) {
+      return columns.find(c => c.id === colId) || columns[0];
+    }
+
+    function loadData() {
+      try {
+        const savedCols = JSON.parse(localStorage.getItem(COLS_KEY));
+        columns = Array.isArray(savedCols) && savedCols.length ? savedCols : [...defaultColumns];
+      } catch {
+        columns = [...defaultColumns];
+      }
+      try { stockData = JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { stockData = {}; }
+      try { namesData = JSON.parse(localStorage.getItem(NAMES_KEY)) || {}; } catch { namesData = {}; }
+      try { historyData = JSON.parse(localStorage.getItem(HISTORY_KEY)) || {}; } catch { historyData = {}; }
+
+      rows.forEach(r => {
+        columns.forEach(c => {
+          const key = `${r.id}_${c.id}`;
+          if (typeof stockData[key] !== 'number') stockData[key] = 0;
+          if (!Array.isArray(historyData[key])) historyData[key] = [];
+        });
+      });
+    }
+
+    function saveColumns() {
+      localStorage.setItem(COLS_KEY, JSON.stringify(columns));
+    }
+
+    function saveData() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(stockData));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyData));
+    }
+
+    function saveNames() {
+      columns.forEach(c => {
+        const el = document.getElementById(`name_${c.id}`);
+        namesData[c.id] = el ? el.value.trim() : '';
+      });
+      localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
+    }
+
+    function applyNames() {
+      columns.forEach(c => {
+        const el = document.getElementById(`name_${c.id}`);
+        if (el) el.value = namesData[c.id] || '';
+      });
+    }
+
+    function styleTotalElement(el, colId, val) {
+      const col = getColumnById(colId);
+      el.classList.remove('last-edited-badge');
+      el.style.color = (!val || val <= 0) ? '#ffffff' : col.activeColor;
+    }
+
+    function highlightLastEditedCell(key) {
+      document.querySelectorAll('.data-cell.last-edited').forEach(el => el.classList.remove('last-edited'));
+      document.querySelectorAll('.total-display.last-edited-badge').forEach(el => el.classList.remove('last-edited-badge'));
+
+      const cellEl = document.getElementById(`cell_${key}`);
+      const totalEl = document.getElementById(`total_${key}`);
+      if (cellEl) cellEl.classList.add('last-edited');
+      if (totalEl) totalEl.classList.add('last-edited-badge');
+
+      clearTimeout(lastEditedTimer);
+      lastEditedTimer = setTimeout(() => {
+        if (cellEl) cellEl.classList.remove('last-edited');
+        if (totalEl) totalEl.classList.remove('last-edited-badge');
+      }, 3500);
+    }
+
+    function attachLongPress(el, key, colId, titleText) {
+      let timer = null;
+
+      const startPress = () => {
+        el.classList.add('pressing');
+        timer = setTimeout(() => {
+          el.classList.remove('pressing');
+          openCellModal(key, colId, titleText);
+        }, 500);
+      };
+
+      const cancelPress = () => {
+        clearTimeout(timer);
+        el.classList.remove('pressing');
+      };
+
+      el.addEventListener('pointerdown', e => {
+        if (e.button === 2) return;
+        startPress();
+      });
+      el.addEventListener('pointerup', cancelPress);
+      el.addEventListener('pointerleave', cancelPress);
+      el.addEventListener('pointercancel', cancelPress);
+      el.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        openCellModal(key, colId, titleText);
+      });
+    }
+
+    function renderHeader() {
+      const thead = document.getElementById('table-head');
+      const nameCellsHtml = columns.map(col => `
+        <td style="width:${col.width}px;min-width:${col.width}px;">
+          <input type="text" class="name-input" id="name_${col.id}" placeholder="Name..." oninput="saveNames()">
+        </td>
+      `).join('');
+
+      const headerCellsHtml = columns.map(col => `
+        <th style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});">
+          ${col.name}
+        </th>
+      `).join('');
+
+      thead.innerHTML = `
+        <tr class="name-row">
+          <th class="name-label-cell">Name</th>
+          ${nameCellsHtml}
+        </tr>
+        <tr class="col-headers">
+          <th class="col-size">Size</th>
+          ${headerCellsHtml}
+        </tr>
+      `;
+    }
+
+    function renderTable() {
+      renderHeader();
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = '';
+      orderedInputKeys = [];
+
+      rows.forEach(row => {
+        const tr = document.createElement('tr');
+
+        const tdSize = document.createElement('td');
+        tdSize.className = 'size-cell';
+        if (row.isPallet) {
+          tdSize.innerHTML = `<div class="size-pallet">${row.label}</div>`;
+        } else {
+          tdSize.innerHTML = `
+            <div class="size-num">${row.num}</div>
+            <div class="size-unit">${row.unit}</div>
+          `;
+        }
+        tr.appendChild(tdSize);
+
+        columns.forEach(col => {
+          const key = `${row.id}_${col.id}`;
+          orderedInputKeys.push(key);
+          const val = stockData[key] || 0;
+          const td = document.createElement('td');
+          td.className = 'data-cell';
+          td.id = `cell_${key}`;
+
+          td.innerHTML = `
+            <div class="total-display" id="total_${key}">${val}</div>
+            <div class="input-group">
+              <input
+                type="number"
+                class="qty-input"
+                id="input_${key}"
+                placeholder="0"
+                inputmode="numeric"
+                enterkeyhint="next"
+                onkeydown="handleKey(event, '${key}', '${col.id}')"
+              >
+              <button type="button" class="add-btn" onclick="addValue('${key}', '${col.id}', false)">+</button>
+            </div>
+          `;
+          tr.appendChild(td);
+
+          const totalEl = td.querySelector(`#total_${key}`);
+          styleTotalElement(totalEl, col.id, val);
+          attachLongPress(totalEl, key, col.id, `${row.short} - ${col.name}`);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      applyNames();
+    }
+
+    function renderColorChoices() {
+      const container = document.getElementById('color-choices');
+      container.innerHTML = colorPresets.map((c, i) => `
+        <button
+          type="button"
+          class="color-chip ${i === selectedColorIndex ? 'selected' : ''}"
+          style="background: linear-gradient(180deg, ${c.top}, ${c.bot});"
+          onclick="selectColorPreset(${i})"
+        ></button>
+      `).join('');
+    }
+
+    function selectColorPreset(index) {
+      selectedColorIndex = index;
+      renderColorChoices();
+    }
+
+    function openAddColModal() {
+      selectedColorIndex = 0;
+      document.getElementById('new-col-name').value = '';
+      renderColorChoices();
+      document.getElementById('add-col-modal').classList.add('open');
+      setTimeout(() => document.getElementById('new-col-name').focus(), 50);
+    }
+
+    function closeAddColModal() {
+      document.getElementById('add-col-modal').classList.remove('open');
+    }
+
+    function confirmAddColumn() {
+      const input = document.getElementById('new-col-name');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const preset = colorPresets[selectedColorIndex] || colorPresets[0];
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
+      const calcWidth = Math.max(98, Math.min(150, name.length * 10 + 30));
+
+      columns.push({
+        id: slug,
+        name: name,
+        width: calcWidth,
+        colorTop: preset.top,
+        colorBot: preset.bot,
+        activeColor: preset.active
+      });
+
+      rows.forEach(r => {
+        const key = `${r.id}_${slug}`;
+        stockData[key] = 0;
+        historyData[key] = [];
+      });
+
+      saveColumns();
+      saveData();
+      closeAddColModal();
+      renderTable();
+    }
+
+    function focusNextInput(currentKey, reverse = false) {
+      const idx = orderedInputKeys.indexOf(currentKey);
+      if (idx === -1 || orderedInputKeys.length === 0) return;
+      const nextIdx = reverse
+        ? (idx - 1 + orderedInputKeys.length) % orderedInputKeys.length
+        : (idx + 1) % orderedInputKeys.length;
+      const nextInput = document.getElementById(`input_${orderedInputKeys[nextIdx]}`);
+      if (nextInput) {
+        nextInput.focus();
+        nextInput.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      }
+    }
+
+    function applyCellValue(key, colId, newVal) {
+      stockData[key] = Math.max(0, newVal);
+      const totalEl = document.getElementById(`total_${key}`);
+      if (totalEl) {
+        totalEl.textContent = stockData[key];
+        styleTotalElement(totalEl, colId, stockData[key]);
+      }
+      saveData();
+      highlightLastEditedCell(key);
+    }
+
+    function addValue(key, colId, moveNext = false, reverse = false) {
+      const inputEl = document.getElementById(`input_${key}`);
+      const raw = inputEl.value.trim();
+      const prev = stockData[key] || 0;
+
+      if (raw === '') {
+        historyData[key].push(prev);
+        applyCellValue(key, colId, prev + 1);
+      } else {
+        const val = parseInt(raw, 10);
+        if (!isNaN(val) && val !== 0) {
+          historyData[key].push(prev);
+          applyCellValue(key, colId, prev + val);
+        }
+        inputEl.value = '';
+      }
+
+      if (moveNext) {
+        focusNextInput(key, reverse);
+      }
+    }
+
+    function handleKey(event, key, colId) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addValue(key, colId, true, event.shiftKey);
+      }
+    }
+
+    function openCellModal(key, colId, titleText) {
+      activeCellKey = key;
+      activeCellColId = colId;
+      document.getElementById('cell-modal-title').textContent = titleText;
+      document.getElementById('cell-modal').classList.add('open');
+    }
+
+    function closeCellModal() {
+      document.getElementById('cell-modal').classList.remove('open');
+      activeCellKey = null;
+      activeCellColId = null;
+    }
+
+    function undoLastCellValue() {
+      if (!activeCellKey) return;
+      const stack = historyData[activeCellKey] || [];
+      if (stack.length > 0) {
+        const prevVal = stack.pop();
+        applyCellValue(activeCellKey, activeCellColId, prevVal);
+      }
+      closeCellModal();
+    }
+
+    function clearCurrentCell() {
+      if (!activeCellKey) return;
+      const prev = stockData[activeCellKey] || 0;
+      historyData[activeCellKey].push(prev);
+      applyCellValue(activeCellKey, activeCellColId, 0);
+      closeCellModal();
+    }
+
+    async function toggleFullscreen() {
+      const root = document.getElementById('app-root');
+      try {
+        if (!document.fullscreenElement) {
+          await (root.requestFullscreen ? root.requestFullscreen() : document.documentElement.requestFullscreen());
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch {}
+      updateFullscreenIcon();
+    }
+
+    function updateFullscreenIcon() {
+      const btn = document.getElementById('fs-btn');
+      if (btn) {
+        btn.textContent = document.fullscreenElement ? '✕' : '⛶';
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenIcon);
+
+    function updateDateTime() {
+      const now = new Date();
+      const days = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+      const dayName = days[now.getDay()];
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('datetime-display').textContent =
+        `${dayName}, ${dd}.${mm}.${yyyy}  |  ${hh}:${min}:${ss} Uhr`;
+    }
+
+    function resetAll() {
+      document.getElementById('reset-modal').classList.add('open');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.remove('open');
+    }
+
+    function confirmResetAll() {
+      closeResetModal();
+      rows.forEach(r => {
+        columns.forEach(c => {
+          const key = `${r.id}_${c.id}`;
+          stockData[key] = 0;
+          historyData[key] = [];
+          const totalEl = document.getElementById(`total_${key}`);
+          const inputEl = document.getElementById(`input_${key}`);
+          if (totalEl) {
+            totalEl.textContent = '0';
+            styleTotalElement(totalEl, c.id, 0);
+          }
+          if (inputEl) inputEl.value = '';
+        });
+      });
+      columns.forEach(c => {
+        namesData[c.id] = '';
+        const nameEl = document.getElementById(`name_${c.id}`);
+        if (nameEl) nameEl.value = '';
+      });
+      saveData();
+      saveNames();
+    }
+
+    async function savePortraitImage(shareMode = false) {
+      const scale = 2.5;
+      const sizeColW = 114;
+      const totalW = sizeColW + columns.reduce((acc, c) => acc + c.width, 0);
+
+      const titleH = 66;
+      const dateH = 42;
+      const nameH = 44;
+      const thH = 48;
+      const rowH = 66;
+      const totalH = titleH + dateH + nameH + thH + (rows.length * rowH);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = totalW * scale;
+      canvas.height = totalH * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#1c2026';
+      ctx.fillRect(0, 0, totalW, totalH);
+
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(0, 0, totalW, titleH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 28px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('L A G E R B E S T A N D', totalW / 2, titleH / 2);
+
+      const dtText = document.getElementById('datetime-display').textContent;
+      ctx.fillStyle = '#232830';
+      ctx.fillRect(0, titleH, totalW, dateH);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 16px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(dtText, totalW / 2, titleH + dateH / 2);
+
+      let y = titleH + dateH;
+      ctx.fillStyle = '#2b303a';
+      ctx.fillRect(0, y, sizeColW, nameH);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, y, sizeColW, nameH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 16px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Name', sizeColW / 2, y + nameH / 2);
+
+      let xCursor = sizeColW;
+      columns.forEach(col => {
+        ctx.fillStyle = '#050608';
+        ctx.fillRect(xCursor, y, col.width, nameH);
+        ctx.strokeRect(xCursor, y, col.width, nameH);
+        const personName = namesData[col.id] || '-';
+        ctx.fillStyle = namesData[col.id] ? '#ffffff' : '#64748b';
+        ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(personName, xCursor + col.width / 2, y + nameH / 2);
+        xCursor += col.width;
+      });
+
+      y += nameH;
+      const gradSize = ctx.createLinearGradient(0, y, 0, y + thH);
+      gradSize.addColorStop(0, '#ff5722');
+      gradSize.addColorStop(1, '#e64a19');
+      ctx.fillStyle = gradSize;
+      ctx.fillRect(0, y, sizeColW, thH);
+      ctx.strokeRect(0, y, sizeColW, thH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 17px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Size', sizeColW / 2, y + thH / 2);
+
+      xCursor = sizeColW;
+      columns.forEach(col => {
+        const grad = ctx.createLinearGradient(0, y, 0, y + thH);
+        grad.addColorStop(0, col.colorTop);
+        grad.addColorStop(1, col.colorBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(xCursor, y, col.width, thH);
+        ctx.strokeRect(xCursor, y, col.width, thH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 15px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(col.name, xCursor + col.width / 2, y + thH / 2);
+        xCursor += col.width;
+      });
+
+      y += thH;
+      rows.forEach(row => {
+        ctx.fillStyle = '#262b33';
+        ctx.fillRect(0, y, sizeColW, rowH);
+        ctx.strokeRect(0, y, sizeColW, rowH);
+
+        if (row.isPallet) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 16px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(row.label, sizeColW / 2, y + rowH / 2);
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 21px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(row.num, sizeColW / 2, y + rowH / 2 - 9);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(row.unit, sizeColW / 2, y + rowH / 2 + 12);
+        }
+
+        xCursor = sizeColW;
+        columns.forEach(col => {
+          const val = stockData[`${row.id}_${col.id}`] || 0;
+          ctx.fillStyle = '#2c313a';
+          ctx.fillRect(xCursor, y, col.width, rowH);
+          ctx.strokeRect(xCursor, y, col.width, rowH);
+
+          const padX = 7;
+          const padY = 9;
+          ctx.fillStyle = '#050608';
+          ctx.beginPath();
+          ctx.roundRect(xCursor + padX, y + padY, col.width - padX * 2, rowH - padY * 2, 6);
+          ctx.fill();
+
+          ctx.fillStyle = val > 0 ? col.activeColor : '#ffffff';
+          ctx.font = '900 23px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(String(val), xCursor + col.width / 2, y + rowH / 2 + 1);
+
+          xCursor += col.width;
+        });
+
+        y += rowH;
+      });
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const fileName = `Lagerbestand_${dateStr}.png`;
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      const file = new File([blob], fileName, { type: 'image/png' });
+
+      if (shareMode && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'LAGERBESTAND' });
+          return;
+        } catch {}
+      }
+
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+
+      if (shareMode) {
+        window.open('https://wa.me/', '_blank');
+      }
+    }
+
+    loadData();
+    renderTable();
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+  </script>
+</body>
+</html>
