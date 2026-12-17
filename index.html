@@ -230,7 +230,6 @@
       transition: background-color 0.25s;
     }
 
-    /* خلية غير متاحة: تحتفظ بحدود العمود وبشكل متناسق مع علامة عدم التوفر */
     .data-cell.disabled-cell {
       background-color: #23272f;
       pointer-events: none;
@@ -600,7 +599,8 @@
     const ACCESS_CODE = '0001';
     const UNAVAILABLE_SYMBOL = '—';
 
-    /* الأحجام المسموحة لكل نوع عمود حسب الاسم */
+    const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwSYSfFm38ss7enNhsx78rxWH75k7KDhUDtas7qCGfE5zUGGMfwTHF2faBIwV2aJd7cqA/exec';
+
     const ALLOWED_SIZES_BY_NAME = {
       'coolguard': ['12', '28', '56', '96'],
       'nested credo': ['04', '12', '28', '56']
@@ -636,10 +636,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v12';
-    const NAMES_KEY = 'lagerbestand_names_v12';
-    const HISTORY_KEY = 'lagerbestand_history_v12';
-    const COLS_KEY = 'lagerbestand_cols_v12';
+    const DATA_KEY = 'lagerbestand_data_v18';
+    const NAMES_KEY = 'lagerbestand_names_v18';
+    const HISTORY_KEY = 'lagerbestand_history_v18';
+    const COLS_KEY = 'lagerbestand_cols_v18';
 
     let columns = [];
     let stockData = {};
@@ -651,6 +651,102 @@
     let lastEditedTimer = null;
     let orderedInputKeys = [];
     let selectedColorIndex = 0;
+    let audioCtx = null;
+
+    function normalizeCols(rawList) {
+      if (!Array.isArray(rawList) || rawList.length === 0) return null;
+      const valid = rawList
+        .filter(c => c && typeof c.name === 'string' && c.name.trim() !== '')
+        .map((c, idx) => ({
+          id: c.id || `col_${idx}`,
+          name: c.name.trim(),
+          width: calcColWidth(c.name.trim()),
+          colorTop: c.colorTop || '#8b5cf6',
+          colorBot: c.colorBot || '#6d28d9',
+          activeColor: c.activeColor || '#c4b5fd'
+        }));
+      return valid.length > 0 ? valid : null;
+    }
+
+    function ensureRowsForColumns() {
+      rows.forEach(r => {
+        columns.forEach(c => {
+          const key = `${r.id}_${c.id}`;
+          if (typeof stockData[key] !== 'number') stockData[key] = 0;
+          if (!Array.isArray(historyData[key])) historyData[key] = [];
+        });
+      });
+    }
+
+    async function pushColumnsToCloud() {
+      if (!CLOUD_SYNC_URL) return;
+      try {
+        const compact = columns.map(c => ({
+          id: c.id,
+          name: c.name,
+          colorTop: c.colorTop,
+          colorBot: c.colorBot,
+          activeColor: c.activeColor
+        }));
+        await fetch(CLOUD_SYNC_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ colsJson: JSON.stringify(compact) })
+        });
+      } catch {}
+    }
+
+    async function pullColumnsFromCloud() {
+      if (!CLOUD_SYNC_URL) return;
+      try {
+        const res = await fetch(`${CLOUD_SYNC_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.colsJson) return;
+        const parsed = normalizeCols(JSON.parse(data.colsJson));
+        if (!parsed) return;
+
+        const currentSig = JSON.stringify(columns.map(c => ({ id: c.id, name: c.name, colorTop: c.colorTop, colorBot: c.colorBot })));
+        const cloudSig = JSON.stringify(parsed.map(c => ({ id: c.id, name: c.name, colorTop: c.colorTop, colorBot: c.colorBot })));
+
+        if (currentSig !== cloudSig) {
+          columns = parsed;
+          localStorage.setItem(COLS_KEY, JSON.stringify(columns));
+          ensureRowsForColumns();
+          renderTable();
+        }
+      } catch {}
+    }
+
+    function playAddBeep() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1760, now);
+        osc.frequency.exponentialRampToValueAtTime(2200, now + 0.065);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch {}
+    }
 
     function getColumnById(colId) {
       return columns.find(c => c.id === colId) || columns[0];
@@ -671,9 +767,7 @@
     function loadData() {
       try {
         const savedCols = JSON.parse(localStorage.getItem(COLS_KEY));
-        columns = Array.isArray(savedCols) && savedCols.length
-          ? savedCols.map(c => ({ ...c, width: calcColWidth(c.name) }))
-          : defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
+        columns = normalizeCols(savedCols) || defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
       } catch {
         columns = defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
       }
@@ -681,17 +775,12 @@
       try { namesData = JSON.parse(localStorage.getItem(NAMES_KEY)) || {}; } catch { namesData = {}; }
       try { historyData = JSON.parse(localStorage.getItem(HISTORY_KEY)) || {}; } catch { historyData = {}; }
 
-      rows.forEach(r => {
-        columns.forEach(c => {
-          const key = `${r.id}_${c.id}`;
-          if (typeof stockData[key] !== 'number') stockData[key] = 0;
-          if (!Array.isArray(historyData[key])) historyData[key] = [];
-        });
-      });
+      ensureRowsForColumns();
     }
 
-    function saveColumns() {
+    function saveColumns(syncCloud = true) {
       localStorage.setItem(COLS_KEY, JSON.stringify(columns));
+      if (syncCloud) pushColumnsToCloud();
     }
 
     function saveData() {
@@ -962,7 +1051,7 @@
         historyData[key] = [];
       });
 
-      saveColumns();
+      saveColumns(true);
       saveData();
       closeAddColModal();
       renderTable();
@@ -1002,7 +1091,7 @@
         delete historyData[key];
       });
 
-      saveColumns();
+      saveColumns(true);
       saveData();
       localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
       closeDeleteColModal();
@@ -1038,17 +1127,24 @@
       if (!inputEl) return;
       const raw = inputEl.value.trim();
       const prev = stockData[key] || 0;
+      let added = false;
 
       if (raw === '') {
         historyData[key].push(prev);
         applyCellValue(key, colId, prev + 1);
+        added = true;
       } else {
         const val = parseInt(raw, 10);
         if (!isNaN(val) && val !== 0) {
           historyData[key].push(prev);
           applyCellValue(key, colId, prev + val);
+          added = true;
         }
         inputEl.value = '';
+      }
+
+      if (added) {
+        playAddBeep();
       }
 
       if (moveNext) {
@@ -1331,6 +1427,7 @@
     renderTable();
     updateDateTime();
     setInterval(updateDateTime, 1000);
+    pullColumnsFromCloud();
   </script>
 </body>
 </html>
