@@ -50,7 +50,7 @@
       font-size: clamp(1.1rem, 2.5vw, 1.75rem);
       font-weight: 900;
       letter-spacing: clamp(2px, 1.2vw, 12px);
-      padding: 9px 104px 9px 10px;
+      padding: 9px 136px 9px 10px;
       text-transform: uppercase;
       border-bottom: 2px solid #0f5132;
       white-space: nowrap;
@@ -82,10 +82,25 @@
       align-items: center;
       justify-content: center;
       white-space: nowrap;
+      transition: background 0.15s, transform 0.12s;
     }
 
     .icon-header-btn:hover {
       background: rgba(0, 0, 0, 0.45);
+    }
+
+    .icon-header-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes spinSync {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .sync-spinning {
+      display: inline-block;
+      animation: spinSync 0.7s linear infinite;
     }
 
     .datetime-bar {
@@ -335,6 +350,95 @@
     .add-btn:hover { background-color: #10b981; }
     .add-btn:active { transform: scale(0.92); }
 
+    /* قسم Bio System 1, 2, 3 في خط أفقي واحد تحت الجدول */
+    .biosystem-strip {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px 8px;
+      background-color: #1e232b;
+      border-top: 2px solid #64748b;
+    }
+
+    .biosystem-card {
+      background-color: #2c313a;
+      border: 1.5px solid #475569;
+      border-radius: 7px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, box-shadow 0.25s;
+    }
+
+    .biosystem-card.last-edited {
+      background-color: #363d4a;
+      box-shadow: inset 0 0 0 2px #fbbf24;
+    }
+
+    .biosystem-header {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #ffffff;
+      font-size: clamp(0.72rem, 1.8vw, 0.88rem);
+      font-weight: 900;
+      padding: 4px 6px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: none;
+    }
+
+    .biosystem-body {
+      padding: 4px 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bio-total-badge {
+      min-width: 34px;
+      height: 28px;
+      padding: 0 5px;
+      background-color: #050608;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.25s;
+    }
+
+    .bio-total-badge.last-edited-badge {
+      border-color: #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+    }
+
+    .bio-total-badge.pressing {
+      transform: scale(0.95);
+      border-color: #f59e0b;
+    }
+
+    .biosystem-body .qty-input {
+      height: 28px;
+      font-size: 0.82rem;
+    }
+
+    .biosystem-body .add-btn {
+      width: 24px;
+      min-width: 24px;
+      height: 28px;
+      font-size: 1.05rem;
+    }
+
     .footer-actions {
       flex-shrink: 0;
       display: grid;
@@ -368,7 +472,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.76);
+      background: rgba(0, 0, 0, 0.78);
       z-index: 9999;
       align-items: center;
       justify-content: center;
@@ -433,6 +537,48 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
     }
 
+    .add-col-modal-box {
+      background: #1b2029;
+      border: 2px solid #64748b;
+      border-radius: 16px;
+      max-width: 560px;
+      width: 96%;
+      min-height: 360px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .add-col-title {
+      color: #ffffff;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .add-col-input {
+      width: 100%;
+      height: 48px;
+      background: #080a0d;
+      border: 2px solid #22c55e;
+      border-radius: 9px;
+      color: #fff;
+      padding: 0 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      outline: none;
+      text-align: center;
+    }
+
+    .add-col-input:focus {
+      border-color: #4ade80;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
     .modal-text {
       color: #ffffff;
       font-size: 1.05rem;
@@ -470,41 +616,52 @@
     .color-choices {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 24px;
     }
 
     .color-chip {
-      height: 32px;
-      border-radius: 6px;
-      border: 2px solid transparent;
+      height: 44px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
       cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 800;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .color-chip:hover {
+      transform: translateY(-1px);
     }
 
     .color-chip.selected {
       border-color: #ffffff;
-      transform: scale(1.05);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+      transform: scale(1.04);
     }
 
     .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
     }
 
     .modal-btn {
-      padding: 12px;
+      padding: 13px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       color: #ffffff;
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: 800;
+      font-size: 1.05rem;
       cursor: pointer;
     }
 
-    .modal-cancel { background: #374151; }
+    .modal-cancel { background: #64748b; }
     .modal-confirm { background: #dc2626; }
-    .modal-add { background: #16a34a; }
+    .modal-add { background: #22c55e; color: #052e16; }
   </style>
 </head>
 <body>
@@ -513,6 +670,9 @@
     <div class="header-title">
       LAGERBESTAND
       <div class="header-actions">
+        <button type="button" class="icon-header-btn" id="sync-btn" title="Jetzt synchronisieren" onclick="pullColumnsFromCloud(true)">
+          <span id="sync-icon">↻</span>
+        </button>
         <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="requestAddColCode()">+ Spalte</button>
         <button type="button" class="icon-header-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
       </div>
@@ -525,6 +685,9 @@
         <tbody id="table-body"></tbody>
       </table>
     </div>
+
+    <!-- قسم Bio System 1, 2, 3 في خط أفقي واحد تحت الجدول -->
+    <div class="biosystem-strip" id="biosystem-section"></div>
 
     <div class="footer-actions">
       <button type="button" class="action-btn btn-save" onclick="savePortraitImage(false)">Bild speichern</button>
@@ -548,10 +711,12 @@
 
   <!-- نافذة إضافة عمود جديد -->
   <div id="add-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeAddColModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <p class="modal-text">Neue Spalte hinzufügen</p>
-      <input type="text" id="new-col-name" class="form-field" placeholder="Spaltenname (z.B. Coolguard)" onkeydown="if(event.key==='Enter')confirmAddColumn()">
-      <div class="color-choices" id="color-choices"></div>
+    <div class="add-col-modal-box" onclick="event.stopPropagation()">
+      <div>
+        <p class="add-col-title">Neue Spalte hinzufügen</p>
+        <input type="text" id="new-col-name" class="add-col-input" placeholder="Spaltenname (z.B. Coolguard)" onkeydown="if(event.key==='Enter')confirmAddColumn()">
+        <div class="color-choices" id="color-choices"></div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-cancel" onclick="closeAddColModal()">Abbrechen</button>
         <button type="button" class="modal-btn modal-add" onclick="confirmAddColumn()">Hinzufügen</button>
@@ -598,12 +763,15 @@
   <script>
     const ACCESS_CODE = '0001';
     const UNAVAILABLE_SYMBOL = '—';
+    const AUTO_SYNC_INTERVAL_MS = 20000;
 
     const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwSYSfFm38ss7enNhsx78rxWH75k7KDhUDtas7qCGfE5zUGGMfwTHF2faBIwV2aJd7cqA/exec';
 
     const ALLOWED_SIZES_BY_NAME = {
       'coolguard': ['12', '28', '56', '96'],
-      'nested credo': ['04', '12', '28', '56']
+      'nested credo': ['04', '12', '28', '56'],
+      'innenkarton': ['04', '12', '16', '28', '56', '96'],
+      'außenkarton': ['04', '12', '16', '28', '56', '96']
     };
 
     const rows = [
@@ -615,6 +783,12 @@
       { id: '96', num: '96', short: '96L', unit: 'Lieter', isPallet: false },
       { id: 'half_pallet', label: 'Half Pallet', short: 'Half Pallet', isPallet: true },
       { id: 'full_pallet', label: 'Full Pallet', short: 'Full Pallet', isPallet: true }
+    ];
+
+    const bioSystems = [
+      { id: 'bio_system_1', name: 'Bio System 1', activeColor: '#4ade80' },
+      { id: 'bio_system_2', name: 'Bio System 2', activeColor: '#4ade80' },
+      { id: 'bio_system_3', name: 'Bio System 3', activeColor: '#4ade80' }
     ];
 
     function calcColWidth(name) {
@@ -630,10 +804,14 @@
     ];
 
     const colorPresets = [
-      { top: '#8b5cf6', bot: '#6d28d9', active: '#c4b5fd' },
-      { top: '#eab308', bot: '#ca8a04', active: '#fde047' },
-      { top: '#06b6d4', bot: '#0891b2', active: '#67e8f9' },
-      { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
+      { label: 'Braun',  top: '#92400e', bot: '#78350f', active: '#fbbf24', textColor: '#ffffff' },
+      { label: 'Grün',   top: '#22c55e', bot: '#15803d', active: '#4ade80', textColor: '#ffffff' },
+      { label: 'Weiß',   top: '#f8fafc', bot: '#cbd5e1', active: '#ffffff', textColor: '#0f172a' },
+      { label: 'Violett',top: '#8b5cf6', bot: '#6d28d9', active: '#c4b5fd', textColor: '#ffffff' },
+      { label: 'Gelb',   top: '#eab308', bot: '#ca8a04', active: '#fde047', textColor: '#1e293b' },
+      { label: 'Cyan',   top: '#06b6d4', bot: '#0891b2', active: '#67e8f9', textColor: '#ffffff' },
+      { label: 'Rosa',   top: '#ec4899', bot: '#db2777', active: '#f9a8d4', textColor: '#ffffff' },
+      { label: 'Blau',   top: '#3b82f6', bot: '#1d4ed8', active: '#93c5fd', textColor: '#ffffff' }
     ];
 
     const DATA_KEY = 'lagerbestand_data_v18';
@@ -652,6 +830,19 @@
     let orderedInputKeys = [];
     let selectedColorIndex = 0;
     let audioCtx = null;
+    let isSyncing = false;
+    let lastSyncTime = 0;
+
+    function isLightColor(hexColor) {
+      if (!hexColor) return false;
+      const clean = hexColor.replace('#', '');
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.72;
+    }
 
     function normalizeCols(rawList) {
       if (!Array.isArray(rawList) || rawList.length === 0) return null;
@@ -676,6 +867,21 @@
           if (!Array.isArray(historyData[key])) historyData[key] = [];
         });
       });
+
+      bioSystems.forEach(b => {
+        if (typeof stockData[b.id] !== 'number') stockData[b.id] = 0;
+        if (!Array.isArray(historyData[b.id])) historyData[b.id] = [];
+      });
+    }
+
+    function setSyncSpinning(active) {
+      const iconEl = document.getElementById('sync-icon');
+      if (!iconEl) return;
+      if (active) {
+        iconEl.classList.add('sync-spinning');
+      } else {
+        iconEl.classList.remove('sync-spinning');
+      }
     }
 
     async function pushColumnsToCloud() {
@@ -694,11 +900,16 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ colsJson: JSON.stringify(compact) })
         });
+        lastSyncTime = Date.now();
       } catch {}
     }
 
-    async function pullColumnsFromCloud() {
-      if (!CLOUD_SYNC_URL) return;
+    async function pullColumnsFromCloud(force = false) {
+      if (!CLOUD_SYNC_URL || isSyncing) return;
+      if (!force && Date.now() - lastSyncTime < 3000) return;
+
+      isSyncing = true;
+      setSyncSpinning(true);
       try {
         const res = await fetch(`${CLOUD_SYNC_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
@@ -716,7 +927,11 @@
           ensureRowsForColumns();
           renderTable();
         }
-      } catch {}
+        lastSyncTime = Date.now();
+      } catch {} finally {
+        isSyncing = false;
+        setSyncSpinning(false);
+      }
     }
 
     function playAddBeep() {
@@ -807,12 +1022,16 @@
     function styleTotalElement(el, colId, val) {
       const col = getColumnById(colId);
       el.classList.remove('last-edited-badge');
-      el.style.color = (!val || val <= 0) ? '#ffffff' : col.activeColor;
+      if (!val || val <= 0) {
+        el.style.color = '#ffffff';
+      } else {
+        el.style.color = isLightColor(col.activeColor) ? '#fde047' : col.activeColor;
+      }
     }
 
     function highlightLastEditedCell(key) {
-      document.querySelectorAll('.data-cell.last-edited').forEach(el => el.classList.remove('last-edited'));
-      document.querySelectorAll('.total-display.last-edited-badge').forEach(el => el.classList.remove('last-edited-badge'));
+      document.querySelectorAll('.data-cell.last-edited, .biosystem-card.last-edited').forEach(el => el.classList.remove('last-edited'));
+      document.querySelectorAll('.total-display.last-edited-badge, .bio-total-badge.last-edited-badge').forEach(el => el.classList.remove('last-edited-badge'));
 
       const cellEl = document.getElementById(`cell_${key}`);
       const totalEl = document.getElementById(`total_${key}`);
@@ -855,6 +1074,45 @@
       });
     }
 
+    function renderBioSystems() {
+      const container = document.getElementById('biosystem-section');
+      if (!container) return;
+
+      container.innerHTML = bioSystems.map(bio => {
+        const val = stockData[bio.id] || 0;
+        return `
+          <div class="biosystem-card" id="cell_${bio.id}">
+            <div class="biosystem-header">${bio.name}</div>
+            <div class="biosystem-body">
+              <div class="bio-total-badge" id="total_${bio.id}">${val}</div>
+              <div class="input-group" style="flex:1;">
+                <input
+                  type="number"
+                  class="qty-input"
+                  id="input_${bio.id}"
+                  placeholder="0"
+                  inputmode="numeric"
+                  enterkeyhint="next"
+                  onkeydown="handleKey(event, '${bio.id}', '${bio.id}')"
+                >
+                <button type="button" class="add-btn" onclick="addValue('${bio.id}', '${bio.id}', false)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bioSystems.forEach(bio => {
+        orderedInputKeys.push(bio.id);
+        const val = stockData[bio.id] || 0;
+        const badgeEl = document.getElementById(`total_${bio.id}`);
+        if (badgeEl) {
+          badgeEl.style.color = (!val || val <= 0) ? '#ffffff' : bio.activeColor;
+          attachLongPress(badgeEl, () => openCellModal(bio.id, bio.id, bio.name), 'pressing');
+        }
+      });
+    }
+
     function renderHeader() {
       const thead = document.getElementById('table-head');
       const nameCellsHtml = columns.map(col => `
@@ -863,11 +1121,14 @@
         </td>
       `).join('');
 
-      const headerCellsHtml = columns.map(col => `
-        <th id="col_th_${col.id}" style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});">
-          ${col.name}
-        </th>
-      `).join('');
+      const headerCellsHtml = columns.map(col => {
+        const textCol = isLightColor(col.colorTop) ? '#0f172a' : '#ffffff';
+        return `
+          <th id="col_th_${col.id}" style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});color:${textCol};">
+            ${col.name}
+          </th>
+        `;
+      }).join('');
 
       thead.innerHTML = `
         <tr class="name-row">
@@ -957,6 +1218,7 @@
         tbody.appendChild(tr);
       });
 
+      renderBioSystems();
       applyNames();
 
       if (activeId) {
@@ -1001,14 +1263,17 @@
 
     function renderColorChoices() {
       const container = document.getElementById('color-choices');
-      container.innerHTML = colorPresets.map((c, i) => `
-        <button
-          type="button"
-          class="color-chip ${i === selectedColorIndex ? 'selected' : ''}"
-          style="background: linear-gradient(180deg, ${c.top}, ${c.bot});"
-          onclick="selectColorPreset(${i})"
-        ></button>
-      `).join('');
+      container.innerHTML = colorPresets.map((c, i) => {
+        const textColor = c.textColor || (isLightColor(c.top) ? '#0f172a' : '#ffffff');
+        return `
+          <button
+            type="button"
+            class="color-chip ${i === selectedColorIndex ? 'selected' : ''}"
+            style="background: linear-gradient(180deg, ${c.top}, ${c.bot});color:${textColor};"
+            onclick="selectColorPreset(${i})"
+          >${c.label}</button>
+        `;
+      }).join('');
     }
 
     function selectColorPreset(index) {
@@ -1116,7 +1381,13 @@
       const totalEl = document.getElementById(`total_${key}`);
       if (totalEl) {
         totalEl.textContent = stockData[key];
-        styleTotalElement(totalEl, colId, stockData[key]);
+        const bioItem = bioSystems.find(b => b.id === key);
+        if (bioItem) {
+          totalEl.classList.remove('last-edited-badge');
+          totalEl.style.color = (!stockData[key] || stockData[key] <= 0) ? '#ffffff' : bioItem.activeColor;
+        } else {
+          styleTotalElement(totalEl, colId, stockData[key]);
+        }
       }
       saveData();
       highlightLastEditedCell(key);
@@ -1250,6 +1521,17 @@
           if (inputEl) inputEl.value = '';
         });
       });
+      bioSystems.forEach(bio => {
+        stockData[bio.id] = 0;
+        historyData[bio.id] = [];
+        const totalEl = document.getElementById(`total_${bio.id}`);
+        const inputEl = document.getElementById(`input_${bio.id}`);
+        if (totalEl) {
+          totalEl.textContent = '0';
+          totalEl.style.color = '#ffffff';
+        }
+        if (inputEl) inputEl.value = '';
+      });
       columns.forEach(c => {
         namesData[c.id] = '';
         const nameEl = document.getElementById(`name_${c.id}`);
@@ -1262,14 +1544,15 @@
     async function savePortraitImage(shareMode = false) {
       const scale = 2.5;
       const sizeColW = 114;
-      const totalW = sizeColW + columns.reduce((acc, c) => acc + c.width, 0);
+      const totalW = Math.max(480, sizeColW + columns.reduce((acc, c) => acc + c.width, 0));
 
       const titleH = 66;
       const dateH = 42;
       const nameH = 44;
       const thH = 48;
       const rowH = 66;
-      const totalH = titleH + dateH + nameH + thH + (rows.length * rowH);
+      const bioStripH = 74;
+      const totalH = titleH + dateH + nameH + thH + (rows.length * rowH) + bioStripH;
 
       const canvas = document.createElement('canvas');
       canvas.width = totalW * scale;
@@ -1336,7 +1619,7 @@
         ctx.fillStyle = grad;
         ctx.fillRect(xCursor, y, col.width, thH);
         ctx.strokeRect(xCursor, y, col.width, thH);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = isLightColor(col.colorTop) ? '#0f172a' : '#ffffff';
         ctx.font = '800 15px "Segoe UI", Arial, sans-serif';
         ctx.fillText(col.name, xCursor + col.width / 2, y + thH / 2);
         xCursor += col.width;
@@ -1389,7 +1672,8 @@
           ctx.roundRect(xCursor + padX, y + padY, col.width - padX * 2, rowH - padY * 2, 6);
           ctx.fill();
 
-          ctx.fillStyle = val > 0 ? col.activeColor : '#ffffff';
+          const activeTxt = val > 0 ? (isLightColor(col.activeColor) ? '#fde047' : col.activeColor) : '#ffffff';
+          ctx.fillStyle = activeTxt;
           ctx.font = '900 23px "Segoe UI", Arial, sans-serif';
           ctx.fillText(String(val), xCursor + col.width / 2, y + rowH / 2 + 1);
 
@@ -1397,6 +1681,36 @@
         });
 
         y += rowH;
+      });
+
+      const bioColW = totalW / bioSystems.length;
+      const bioHeadH = 28;
+      const bioBodyH = bioStripH - bioHeadH;
+      bioSystems.forEach((bio, idx) => {
+        const bx = idx * bioColW;
+        const gradBio = ctx.createLinearGradient(bx, y, bx, y + bioHeadH);
+        gradBio.addColorStop(0, '#22c55e');
+        gradBio.addColorStop(1, '#15803d');
+        ctx.fillStyle = gradBio;
+        ctx.fillRect(bx, y, bioColW, bioHeadH);
+        ctx.strokeRect(bx, y, bioColW, bioHeadH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 14px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(bio.name, bx + bioColW / 2, y + bioHeadH / 2);
+
+        const val = stockData[bio.id] || 0;
+        ctx.fillStyle = '#2c313a';
+        ctx.fillRect(bx, y + bioHeadH, bioColW, bioBodyH);
+        ctx.strokeRect(bx, y + bioHeadH, bioColW, bioBodyH);
+
+        ctx.fillStyle = '#050608';
+        ctx.beginPath();
+        ctx.roundRect(bx + 10, y + bioHeadH + 6, bioColW - 20, bioBodyH - 12, 5);
+        ctx.fill();
+
+        ctx.fillStyle = val > 0 ? bio.activeColor : '#ffffff';
+        ctx.font = '900 19px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(String(val), bx + bioColW / 2, y + bioHeadH + bioBodyH / 2 + 1);
       });
 
       const now = new Date();
@@ -1423,11 +1737,26 @@
       }
     }
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        pullColumnsFromCloud(true);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      pullColumnsFromCloud(false);
+    });
+
     loadData();
     renderTable();
     updateDateTime();
     setInterval(updateDateTime, 1000);
-    pullColumnsFromCloud();
+    pullColumnsFromCloud(true);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        pullColumnsFromCloud(false);
+      }
+    }, AUTO_SYNC_INTERVAL_MS);
   </script>
 </body>
 </html>
