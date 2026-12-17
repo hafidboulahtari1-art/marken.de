@@ -2,11 +2,13 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LAGERBESTAND">
   <meta name="theme-color" content="#16a34a">
+  <link rel="manifest" href="manifest.json">
   <title>LAGERBESTAND</title>
   <style>
     * {
@@ -18,12 +20,14 @@
 
     html, body {
       height: 100%;
+      height: 100dvh;
       background-color: #12151a;
       color: #ffffff;
+      overflow: hidden;
     }
 
     body {
-      padding: 6px;
+      padding: 4px;
       display: flex;
       justify-content: center;
     }
@@ -47,10 +51,10 @@
       background-color: #16a34a;
       color: #ffffff;
       text-align: center;
-      font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+      font-size: clamp(1rem, 2.3vw, 1.65rem);
       font-weight: 900;
-      letter-spacing: clamp(2px, 1.2vw, 12px);
-      padding: 9px 136px 9px 10px;
+      letter-spacing: clamp(2px, 1vw, 10px);
+      padding: 6px 132px 6px 8px;
       text-transform: uppercase;
       border-bottom: 2px solid #0f5132;
       white-space: nowrap;
@@ -60,22 +64,22 @@
 
     .header-actions {
       position: absolute;
-      right: 8px;
+      right: 6px;
       top: 50%;
       transform: translateY(-50%);
       display: flex;
-      gap: 5px;
+      gap: 4px;
       letter-spacing: 0;
     }
 
     .icon-header-btn {
-      height: 30px;
-      padding: 0 8px;
+      height: 26px;
+      padding: 0 7px;
       border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 6px;
       background: rgba(0, 0, 0, 0.28);
       color: #ffffff;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -108,18 +112,20 @@
       background-color: #232830;
       color: #e2e8f0;
       text-align: center;
-      font-size: 0.94rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      padding: 5px 8px;
+      padding: 3px 6px;
       border-bottom: 2px solid #475569;
     }
 
     .table-wrapper {
       flex: 1;
+      min-height: 0;
       width: 100%;
       overflow: auto;
       position: relative;
       background-color: #262b33;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
@@ -130,8 +136,8 @@
     }
 
     th, td {
-      border-right: 2px solid #64748b;
-      border-bottom: 2px solid #64748b;
+      border-right: 1.5px solid #64748b;
+      border-bottom: 1.5px solid #64748b;
       text-align: center;
       vertical-align: middle;
     }
@@ -142,17 +148,17 @@
       top: 0;
       z-index: 22;
       background-color: #1a1e24;
-      padding: 4px;
-      border-top: 2px solid #64748b;
+      padding: 2px 3px;
+      border-top: 1.5px solid #64748b;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
     thead tr.col-headers th {
       position: sticky;
-      top: 38px;
+      top: 28px;
       z-index: 20;
-      padding: 8px 4px;
-      font-size: 0.88rem;
+      padding: 5px 4px;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
@@ -174,10 +180,10 @@
     .name-label-cell {
       position: sticky;
       left: 0;
-      width: 104px;
-      min-width: 104px;
-      max-width: 104px;
-      border-left: 2px solid #64748b;
+      width: 92px;
+      min-width: 92px;
+      max-width: 92px;
+      border-left: 1.5px solid #64748b;
       white-space: nowrap;
     }
 
@@ -185,7 +191,7 @@
       z-index: 32;
       background-color: #2b303a;
       color: #f8fafc;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 800;
     }
 
@@ -197,12 +203,12 @@
 
     .name-input {
       width: 100%;
-      height: 28px;
+      height: 23px;
       background-color: #050608;
       border: 1px solid #475569;
       border-radius: 4px;
       color: #ffffff;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 600;
       text-align: center;
       outline: none;
@@ -214,34 +220,36 @@
     .size-cell {
       z-index: 10;
       background-color: #262b33;
-      padding: 5px 3px;
+      padding: 2px 3px;
       box-shadow: 2px 0 6px rgba(0, 0, 0, 0.45);
     }
 
     .size-num {
-      font-size: 1.15rem;
+      font-size: 1rem;
       font-weight: 900;
       color: #ffffff;
-      line-height: 1.05;
+      line-height: 1;
     }
 
     .size-unit {
-      font-size: 0.72rem;
+      font-size: 0.66rem;
       font-weight: 600;
       color: #cbd5e1;
       margin-top: 1px;
+      line-height: 1;
     }
 
     .size-pallet {
-      font-size: 0.9rem;
+      font-size: 0.78rem;
       font-weight: 800;
       color: #ffffff;
       white-space: nowrap;
+      line-height: 1.1;
     }
 
     .data-cell {
       background-color: #2c313a;
-      padding: 4px;
+      padding: 2px 3px;
       transition: background-color 0.25s;
     }
 
@@ -252,16 +260,16 @@
     }
 
     .disabled-box {
-      height: 64px;
+      height: 44px;
       width: 100%;
       border: 1px dashed #475569;
-      border-radius: 5px;
+      border-radius: 4px;
       background-color: rgba(15, 23, 42, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #64748b;
-      font-size: 1.25rem;
+      font-size: 1rem;
       font-weight: 800;
       letter-spacing: 2px;
     }
@@ -276,11 +284,12 @@
       background-color: #050608;
       color: #ffffff;
       border: 1px solid #475569;
-      font-size: 1.15rem;
+      font-size: 0.96rem;
       font-weight: 900;
-      padding: 4px 0;
+      padding: 1px 0;
+      line-height: 1.15;
       border-radius: 4px;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -307,12 +316,12 @@
 
     .qty-input {
       width: 100%;
-      height: 30px;
+      height: 23px;
       background-color: #0b0d10;
       border: 1px solid #4b5563;
       border-radius: 4px;
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 700;
       text-align: center;
       outline: none;
@@ -331,14 +340,14 @@
     .qty-input[type=number] { -moz-appearance: textfield; }
 
     .add-btn {
-      width: 28px;
-      min-width: 28px;
-      height: 30px;
+      width: 24px;
+      min-width: 24px;
+      height: 23px;
       background-color: #34d399;
       color: #06281e;
       border: none;
       border-radius: 4px;
-      font-size: 1.15rem;
+      font-size: 1rem;
       font-weight: 900;
       cursor: pointer;
       display: flex;
@@ -355,16 +364,16 @@
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 8px;
+      gap: 6px;
+      padding: 5px 6px;
       background-color: #1e232b;
       border-top: 2px solid #64748b;
     }
 
     .biosystem-card {
       background-color: #2c313a;
-      border: 2px solid #64748b;
-      border-radius: 9px;
+      border: 1.5px solid #64748b;
+      border-radius: 8px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -379,54 +388,54 @@
     .biosystem-header {
       background: linear-gradient(180deg, #22c55e, #15803d);
       color: #ffffff;
-      font-size: clamp(0.84rem, 2.2vw, 1.18rem);
+      font-size: clamp(0.78rem, 2vw, 1.05rem);
       font-weight: 900;
-      padding: 8px 6px;
+      padding: 4px 5px;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       user-select: none;
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .bio-roman-bars {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      height: 16px;
+      gap: 2.5px;
+      height: 13px;
     }
 
     .bio-bar {
       display: inline-block;
-      width: 4px;
-      height: 15px;
+      width: 3.5px;
+      height: 12px;
       background-color: #ffffff;
-      border-radius: 1.5px;
+      border-radius: 1px;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     .biosystem-body {
-      padding: 6px;
+      padding: 4px;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     /* خلية القيمة متساوية في الحجم مع خلية الكتابة */
     .bio-total-badge {
       flex: 1;
-      height: 36px;
-      padding: 0 6px;
+      height: 26px;
+      padding: 0 4px;
       background-color: #050608;
       border: 1px solid #4b5563;
       border-radius: 4px;
       color: #ffffff;
-      font-size: 1.05rem;
+      font-size: 0.92rem;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -451,34 +460,34 @@
 
     .biosystem-body .qty-input {
       flex: 1;
-      height: 36px;
-      font-size: 1rem;
+      height: 26px;
+      font-size: 0.86rem;
       font-weight: 800;
     }
 
     .biosystem-body .add-btn {
-      width: 32px;
-      min-width: 32px;
-      height: 36px;
-      font-size: 1.2rem;
+      width: 26px;
+      min-width: 26px;
+      height: 26px;
+      font-size: 1.05rem;
     }
 
     .footer-actions {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 8px;
+      gap: 6px;
+      padding: 5px 6px;
       background-color: #1c2026;
       border-top: 2px solid #475569;
     }
 
     .action-btn {
       width: 100%;
-      padding: 10px 6px;
+      padding: 7px 6px;
       border: none;
       border-radius: 7px;
-      font-size: clamp(0.78rem, 2.3vw, 0.98rem);
+      font-size: clamp(0.75rem, 2.1vw, 0.92rem);
       font-weight: 700;
       color: #ffffff;
       cursor: pointer;
@@ -856,6 +865,24 @@
     let audioCtx = null;
     let isSyncing = false;
     let lastSyncTime = 0;
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function setupAutoFullscreenOnFirstTap() {
+      if (isStandaloneMode()) return;
+      const onFirstGesture = async () => {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+            updateFullscreenIcon();
+          }
+        } catch {}
+        window.removeEventListener('pointerdown', onFirstGesture);
+      };
+      window.addEventListener('pointerdown', onFirstGesture, { once: true });
+    }
 
     function isLightColor(hexColor) {
       if (!hexColor) return false;
@@ -1799,6 +1826,7 @@
       pullColumnsFromCloud(false);
     });
 
+    setupAutoFullscreenOnFirstTap();
     loadData();
     renderTable();
     updateDateTime();
