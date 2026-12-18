@@ -146,10 +146,9 @@
       position: sticky;
       top: 38px;
       z-index: 20;
-      padding: 8px 4px;
+      padding: 8px 6px;
       font-size: 0.88rem;
-      font-weight: 700;
-      color: #ffffff;
+      font-weight: 800;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
       white-space: nowrap;
       user-select: none;
@@ -160,8 +159,8 @@
     }
 
     thead tr.col-headers th.col-header-press {
-      filter: brightness(1.15);
-      box-shadow: inset 0 0 0 2px #fde047;
+      filter: brightness(1.08);
+      box-shadow: inset 0 0 0 2px #0f172a;
     }
 
     .col-size,
@@ -187,6 +186,7 @@
     thead tr.col-headers th.col-size {
       z-index: 30;
       background: linear-gradient(180deg, #ff5722, #e64a19);
+      color: #ffffff;
       cursor: default;
     }
 
@@ -213,38 +213,12 @@
       box-shadow: 2px 0 6px rgba(0, 0, 0, 0.45);
     }
 
-    .size-num {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.05;
-    }
+    .size-num { font-size: 1.15rem; font-weight: 900; color: #ffffff; line-height: 1.05; }
+    .size-unit { font-size: 0.72rem; font-weight: 600; color: #cbd5e1; margin-top: 1px; }
+    .size-pallet { font-size: 0.9rem; font-weight: 800; color: #ffffff; white-space: nowrap; }
 
-    .size-unit {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-top: 1px;
-    }
-
-    .size-pallet {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    .data-cell {
-      background-color: #2c313a;
-      padding: 4px;
-      transition: background-color 0.25s;
-    }
-
-    .data-cell.disabled-cell {
-      background-color: #23272f;
-      pointer-events: none;
-      user-select: none;
-    }
+    .data-cell { background-color: #2c313a; padding: 4px; transition: background-color 0.25s; }
+    .data-cell.disabled-cell { background-color: #23272f; pointer-events: none; user-select: none; }
 
     .disabled-box {
       height: 64px;
@@ -261,10 +235,7 @@
       letter-spacing: 2px;
     }
 
-    .data-cell.last-edited {
-      background-color: #363d4a;
-      box-shadow: inset 0 0 0 2px #fbbf24;
-    }
+    .data-cell.last-edited { background-color: #363d4a; box-shadow: inset 0 0 0 2px #fbbf24; }
 
     .total-display {
       position: relative;
@@ -284,21 +255,10 @@
       transition: transform 0.12s, border-color 0.12s, box-shadow 0.25s;
     }
 
-    .total-display.last-edited-badge {
-      border-color: #fbbf24;
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
-    }
+    .total-display.last-edited-badge { border-color: #fbbf24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.65); }
+    .total-display.pressing { transform: scale(0.96); border-color: #f59e0b; }
 
-    .total-display.pressing {
-      transform: scale(0.96);
-      border-color: #f59e0b;
-    }
-
-    .input-group {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
+    .input-group { display: flex; align-items: center; gap: 3px; }
 
     .qty-input {
       width: 100%;
@@ -313,16 +273,9 @@
       outline: none;
     }
 
-    .qty-input:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
-    }
-
+    .qty-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45); }
     .qty-input::-webkit-outer-spin-button,
-    .qty-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
+    .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .qty-input[type=number] { -moz-appearance: textfield; }
 
     .add-btn {
@@ -345,7 +298,6 @@
     .add-btn:hover { background-color: #10b981; }
     .add-btn:active { transform: scale(0.92); }
 
-    /* الأقسام الإضافية تحت الجدول */
     .extra-sections {
       padding: 8px;
       background-color: #1e232b;
@@ -355,23 +307,9 @@
       gap: 8px;
     }
 
-    .extra-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .extra-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    @media (max-width: 720px) {
-      .extra-grid-4 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
+    .extra-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .extra-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 720px) { .extra-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .extra-card {
       min-width: 0;
@@ -381,13 +319,9 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: background-color 0.25s, box-shadow 0.25s;
     }
 
-    .extra-card.last-edited {
-      background-color: #363d4a;
-      box-shadow: inset 0 0 0 2px #fbbf24;
-    }
+    .extra-card.last-edited { background-color: #363d4a; box-shadow: inset 0 0 0 2px #fbbf24; }
 
     .extra-header {
       color: #ffffff;
@@ -403,10 +337,10 @@
       min-height: 36px;
     }
 
-    .extra-header.bio-theme       { background: linear-gradient(180deg, #22c55e, #15803d); }
-    .extra-header.biotherm-theme  { background: linear-gradient(180deg, #93c5fd, #60a5fa); color: #0f172a; }
-    .extra-header.serie4-theme    { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
-    .extra-header.serie22-theme   { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+    .extra-header.bio-theme      { background: linear-gradient(180deg, #22c55e, #15803d); }
+    .extra-header.biotherm-theme { background: linear-gradient(180deg, #93c5fd, #60a5fa); color: #0f172a; }
+    .extra-header.serie4-theme   { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
+    .extra-header.serie22-theme  { background: linear-gradient(180deg, #ef4444, #b91c1c); }
 
     .extra-title-main {
       font-size: clamp(0.72rem, 1.5vw, 0.92rem);
@@ -420,27 +354,9 @@
       gap: 5px;
     }
 
-    .extra-title-sub {
-      font-size: 0.72rem;
-      font-weight: 800;
-      opacity: 0.95;
-      line-height: 1.05;
-    }
-
-    .bio-roman-bars {
-      display: inline-flex;
-      align-items: center;
-      gap: 2.5px;
-      height: 14px;
-    }
-
-    .bio-bar {
-      display: inline-block;
-      width: 3.5px;
-      height: 13px;
-      background-color: #ffffff;
-      border-radius: 1.5px;
-    }
+    .extra-title-sub { font-size: 0.72rem; font-weight: 800; opacity: 0.95; line-height: 1.05; }
+    .bio-roman-bars { display: inline-flex; align-items: center; gap: 2.5px; height: 14px; }
+    .bio-bar { display: inline-block; width: 3.5px; height: 13px; background-color: #ffffff; border-radius: 1.5px; }
 
     .extra-body {
       padding: 5px;
@@ -465,34 +381,12 @@
       align-items: center;
       justify-content: center;
       user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: manipulation;
       cursor: pointer;
     }
 
-    .extra-total-badge.last-edited-badge {
-      border-color: #fbbf24;
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
-    }
-
-    .extra-total-badge.pressing {
-      transform: scale(0.96);
-      border-color: #f59e0b;
-    }
-
-    .extra-body .qty-input {
-      height: 34px;
-      font-size: 0.94rem;
-      font-weight: 800;
-    }
-
-    .extra-body .add-btn {
-      width: 24px;
-      min-width: 24px;
-      height: 34px;
-      font-size: 1rem;
-    }
+    .extra-total-badge.last-edited-badge { border-color: #fbbf24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.65); }
+    .extra-body .qty-input { height: 34px; font-size: 0.94rem; font-weight: 800; }
+    .extra-body .add-btn { width: 24px; min-width: 24px; height: 34px; font-size: 1rem; }
 
     .footer-actions {
       flex-shrink: 0;
@@ -531,10 +425,70 @@
       z-index: 9999;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
     .modal-backdrop.open { display: flex; }
+
+    /* قائمة اختيار العمود واللون (نفس تصميم الصورة بدون أكواد) */
+    .picker-modal-box {
+      direction: ltr;
+      background: #141820;
+      border: 3px solid #64748b;
+      border-radius: 14px;
+      width: min(460px, 96vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 12px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .picker-option-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      font-size: 1.28rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s, box-shadow 0.12s;
+    }
+
+    .picker-option-btn:hover { transform: scale(1.015); box-shadow: 0 0 0 2px #ffffff; }
+    .picker-option-btn:active { transform: scale(0.985); }
+
+    .picker-footer-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .picker-cancel-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #475569;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    .picker-delete-btn {
+      padding: 10px 14px;
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      border-radius: 8px;
+      background: rgba(185, 28, 28, 0.35);
+      color: #fecaca;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
 
     .cell-modal-box {
       background: #141923;
@@ -544,133 +498,22 @@
       width: 94%;
       padding: 22px 20px;
       text-align: center;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
     }
 
-    .cell-modal-title {
-      color: #fbbf24;
-      font-size: 1.45rem;
-      font-weight: 800;
-      margin-bottom: 18px;
-    }
-
-    .cell-menu-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-
-    .cell-btn-large {
-      width: 100%;
-      padding: 17px 14px;
-      border: none;
-      border-radius: 10px;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1.25rem;
-      cursor: pointer;
-    }
-
+    .cell-modal-title { color: #fbbf24; font-size: 1.45rem; font-weight: 800; margin-bottom: 18px; }
+    .cell-menu-stack { display: flex; flex-direction: column; gap: 13px; }
+    .cell-btn-large { width: 100%; padding: 17px 14px; border: none; border-radius: 10px; color: #ffffff; font-weight: 800; font-size: 1.25rem; cursor: pointer; }
     .btn-delete-last { background-color: #1d63dc; }
     .btn-set-zero    { background-color: #d91c1c; }
     .btn-cancel-cell { background-color: #6b7280; }
 
-    .modal-box {
-      background: #1c2026;
-      border: 2px solid #475569;
-      border-radius: 12px;
-      max-width: 380px;
-      width: 100%;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .add-col-modal-box,
-    .edit-col-modal-box {
-      direction: ltr;
-      background: #1b2029;
-      border: 2px solid #64748b;
-      border-radius: 16px;
-      max-width: 580px;
-      width: 96%;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 20px 18px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .add-col-title { color: #ffffff; font-size: 1.32rem; font-weight: 800; }
-    .section-label { color: #cbd5e1; font-size: 0.88rem; font-weight: 800; text-align: left; margin-bottom: 6px; }
-    .preset-names-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
-
-    .preset-name-btn {
-      padding: 10px 8px;
-      border-radius: 8px;
-      border: 2px solid #475569;
-      background: #0b0e14;
-      color: #f8fafc;
-      font-size: 0.92rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .preset-name-btn.selected {
-      border-color: #22c55e;
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
-    }
-
-    .add-col-input, .form-field {
-      width: 100%;
-      height: 40px;
-      background: #080a0d;
-      border: 2px solid #475569;
-      border-radius: 8px;
-      color: #fff;
-      padding: 0 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      outline: none;
-      text-align: center;
-      margin-bottom: 8px;
-    }
-
-    .modal-text { color: #ffffff; font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
-    .code-error { color: #f87171; font-size: 0.88rem; font-weight: 700; min-height: 20px; margin-bottom: 8px; }
-
-    .color-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 500px) { .color-choices { grid-template-columns: repeat(5, 1fr); } }
-
-    .color-chip {
-      height: 40px;
-      border-radius: 8px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      font-size: 0.8rem;
-      font-weight: 800;
-    }
-
-    .color-chip.selected { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35); }
-
+    .modal-box { background: #1c2026; border: 2px solid #475569; border-radius: 12px; max-width: 380px; width: 100%; padding: 20px; text-align: center; }
+    .modal-text { color: #ffffff; font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-btn { padding: 12px; border: none; border-radius: 9px; color: #ffffff; font-weight: 800; font-size: 1rem; cursor: pointer; }
     .modal-cancel { background: #64748b; }
     .modal-confirm { background: #dc2626; }
     .modal-add { background: #22c55e; color: #052e16; }
-
-    .edit-delete-btn {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid rgba(248, 113, 113, 0.55);
-      border-radius: 9px;
-      background: rgba(185, 28, 28, 0.25);
-      color: #fca5a5;
-      font-weight: 800;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
@@ -682,7 +525,7 @@
         <button type="button" class="icon-header-btn" id="sync-btn" title="Jetzt synchronisieren" onclick="pullColumnsFromCloud(true)">
           <span id="sync-icon">↻</span>
         </button>
-        <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="requestAddColCode()">+ Spalte</button>
+        <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="addColumnDirect()">+ Spalte</button>
         <button type="button" class="icon-header-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
       </div>
     </div>
@@ -693,8 +536,6 @@
         <thead id="table-head"></thead>
         <tbody id="table-body"></tbody>
       </table>
-
-      <!-- الأقسام الإضافية تحت الجدول (بعد Full Pallet) -->
       <div class="extra-sections" id="extra-sections"></div>
     </div>
 
@@ -705,72 +546,18 @@
     </div>
   </div>
 
-  <!-- Modals -->
-  <div id="code-add-modal" class="modal-backdrop" onclick="closeCodeAddModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <p class="modal-text">Code eingeben</p>
-      <input type="password" id="add-col-code-input" class="form-field" inputmode="numeric" maxlength="10" placeholder="••••" onkeydown="handleCodeEnter(event, 'add')">
-      <div class="code-error" id="add-code-error"></div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-cancel" onclick="closeCodeAddModal()">Abbrechen</button>
-        <button type="button" class="modal-btn modal-add" onclick="verifyAddColCode()">Bestätigen</button>
+  <!-- قائمة اختيار العمود واللون بدون أكواد -->
+  <div id="col-picker-modal" class="modal-backdrop" onclick="closeColPickerModal()">
+    <div class="picker-modal-box" onclick="event.stopPropagation()">
+      <div id="col-picker-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div class="picker-footer-row">
+        <button type="button" class="picker-cancel-btn" onclick="closeColPickerModal()">Abbrechen</button>
+        <button type="button" class="picker-delete-btn" id="col-picker-delete-btn" onclick="deletePickedColumnDirect()">Spalte löschen</button>
       </div>
     </div>
   </div>
 
-  <div id="add-col-modal" class="modal-backdrop" onclick="closeAddColModal()">
-    <div class="add-col-modal-box" onclick="event.stopPropagation()">
-      <p class="add-col-title">Neue Spalte hinzufügen</p>
-      <div>
-        <div class="section-label">Vorlagen</div>
-        <div class="preset-names-grid" id="add-preset-names"></div>
-        <input type="text" id="new-col-name" class="add-col-input" placeholder="Oder Spaltenname eingeben..." onkeydown="if(event.key==='Enter')confirmAddColumn()">
-      </div>
-      <div>
-        <div class="section-label">Zellenfarbe wählen</div>
-        <div class="color-choices" id="color-choices"></div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-cancel" onclick="closeAddColModal()">Abbrechen</button>
-        <button type="button" class="modal-btn modal-add" onclick="confirmAddColumn()">Hinzufügen</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="edit-col-modal" class="modal-backdrop" onclick="closeEditColModal()">
-    <div class="edit-col-modal-box" onclick="event.stopPropagation()">
-      <p class="add-col-title" id="edit-col-title">Spalte ändern</p>
-      <div>
-        <div class="section-label">Name wählen (sofort aktiv)</div>
-        <div class="preset-names-grid" id="edit-preset-names"></div>
-        <input type="text" id="edit-col-name-input" class="add-col-input" placeholder="Oder eigener Name..." onkeydown="if(event.key==='Enter')applyEditColumnManual()">
-      </div>
-      <div>
-        <div class="section-label">Zellenfarbe wählen (sofort aktiv)</div>
-        <div class="color-choices" id="edit-color-choices"></div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-cancel" onclick="closeEditColModal()">Schließen</button>
-        <button type="button" class="modal-btn modal-add" onclick="applyEditColumnManual()">Speichern</button>
-      </div>
-      <div id="edit-delete-row">
-        <button type="button" class="edit-delete-btn" onclick="openDeleteFromEditModal()">Spalte löschen (mit Code)</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="delete-col-modal" class="modal-backdrop" onclick="closeDeleteColModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <p class="modal-text" id="delete-col-title">Spalte löschen</p>
-      <input type="password" id="delete-col-code-input" class="form-field" inputmode="numeric" maxlength="10" placeholder="••••" onkeydown="handleCodeEnter(event, 'delete')">
-      <div class="code-error" id="delete-code-error"></div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-cancel" onclick="closeDeleteColModal()">Abbrechen</button>
-        <button type="button" class="modal-btn modal-confirm" onclick="confirmDeleteColumn()">Löschen</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- Zellmenü -->
   <div id="cell-modal" class="modal-backdrop" onclick="closeCellModal()">
     <div class="cell-modal-box" onclick="event.stopPropagation()">
       <div class="cell-modal-title" id="cell-modal-title">04L - Credo Boxen</div>
@@ -782,6 +569,7 @@
     </div>
   </div>
 
+  <!-- RESET Bestätigung -->
   <div id="reset-modal" class="modal-backdrop">
     <div class="modal-box">
       <p class="modal-text">Möchten Sie wirklich alle Werte und Namen zurücksetzen?</p>
@@ -793,17 +581,24 @@
   </div>
 
   <script>
-    const ACCESS_CODE = '0001';
     const UNAVAILABLE_SYMBOL = '—';
     const AUTO_SYNC_INTERVAL_MS = 20000;
     const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwSYSfFm38ss7enNhsx78rxWH75k7KDhUDtas7qCGfE5zUGGMfwTHF2faBIwV2aJd7cqA/exec';
 
-    const PRESET_COLUMN_NAMES = [
-      'Credo Boxen', 'Nested Credo', 'Tics-S4', 'Tics-20M',
-      'Tics-S22', 'Coolguard', 'Innenkarton', 'Außenkarton'
+    // القائمة المطابقة للصورة تماماً (الاسم + اللون + لون الأعداد المطابق لخلفية العمود)
+    const COLUMN_PRESETS = [
+      { name: 'Credo Boxen',     colorTop: '#86d668', colorBot: '#6bc24d', numColor: '#86d668', textColor: '#0f172a' },
+      { name: "Tic's - S4",      colorTop: '#3b82f6', colorBot: '#2563eb', numColor: '#60a5fa', textColor: '#ffffff' },
+      { name: "Tic's - 20M",     colorTop: '#d1d5db', colorBot: '#9ca3af', numColor: '#e5e7eb', textColor: '#0f172a' },
+      { name: "Tic's - S22",     colorTop: '#ef4444', colorBot: '#dc2626', numColor: '#f87171', textColor: '#ffffff' },
+      { name: 'Nested Credo',    colorTop: '#65a30d', colorBot: '#4d7c0f', numColor: '#a3e635', textColor: '#ffffff' },
+      { name: 'Coolguard Boxen', colorTop: '#dbeafe', colorBot: '#bfdbfe', numColor: '#dbeafe', textColor: '#0f172a' },
+      { name: 'Innenkarton',     colorTop: '#7c4a27', colorBot: '#5c351a', numColor: '#c2885b', textColor: '#ffffff' },
+      { name: 'Außenkarton',     colorTop: '#3f6212', colorBot: '#2e4a0d', numColor: '#84cc16', textColor: '#ffffff' }
     ];
 
     const ALLOWED_SIZES_BY_NAME = {
+      'coolguard boxen': ['12', '28', '56', '96'],
       'coolguard': ['12', '28', '56', '96'],
       'nested credo': ['04', '12', '28', '56'],
       'innenkarton': ['04', '12', '16', '28', '56', '96'],
@@ -852,33 +647,34 @@
 
     function calcColWidth(name) {
       const len = (name || '').trim().length;
-      return Math.max(78, Math.min(140, len * 8.2 + 22));
+      return Math.max(88, Math.min(155, len * 8.6 + 24));
+    }
+
+    function presetToCol(preset, id, fallbackName) {
+      const p = preset || COLUMN_PRESETS[0];
+      const name = fallbackName || p.name;
+      return {
+        id,
+        name,
+        width: calcColWidth(name),
+        colorTop: p.colorTop,
+        colorBot: p.colorBot,
+        numColor: p.numColor || p.colorTop,
+        textColor: p.textColor || '#ffffff'
+      };
     }
 
     const defaultColumns = [
-      { id: 'credo', name: 'Credo Boxen', width: calcColWidth('Credo Boxen'), colorTop: '#22c55e', colorBot: '#15803d', activeColor: '#4ade80' },
-      { id: 's4',    name: 'Tics-S4',     width: calcColWidth('Tics-S4'),     colorTop: '#3b82f6', colorBot: '#1d4ed8', activeColor: '#93c5fd' },
-      { id: '20m',   name: 'Tics-20M',    width: calcColWidth('Tics-20M'),    colorTop: '#cbd5e1', colorBot: '#94a3b8', activeColor: '#f8fafc' },
-      { id: 's22',   name: 'Tics-S22',    width: calcColWidth('Tics-S22'),    colorTop: '#ef4444', colorBot: '#b91c1c', activeColor: '#fca5a5' }
+      presetToCol(COLUMN_PRESETS[0], 'credo'),
+      presetToCol(COLUMN_PRESETS[1], 's4'),
+      presetToCol(COLUMN_PRESETS[2], '20m'),
+      presetToCol(COLUMN_PRESETS[3], 's22')
     ];
 
-    const colorPresets = [
-      { label: 'Grün',       top: '#22c55e', bot: '#15803d', active: '#4ade80', textColor: '#ffffff' },
-      { label: 'Braun',      top: '#92400e', bot: '#78350f', active: '#fbbf24', textColor: '#ffffff' },
-      { label: 'Blau',       top: '#3b82f6', bot: '#1d4ed8', active: '#93c5fd', textColor: '#ffffff' },
-      { label: 'Hellgrau',   top: '#cbd5e1', bot: '#94a3b8', active: '#f8fafc', textColor: '#0f172a' },
-      { label: 'Rot',        top: '#ef4444', bot: '#b91c1c', active: '#fca5a5', textColor: '#ffffff' },
-      { label: 'Gelb',       top: '#eab308', bot: '#ca8a04', active: '#fde047', textColor: '#1e293b' },
-      { label: 'Lila',       top: '#a855f7', bot: '#7e22ce', active: '#d8b4fe', textColor: '#ffffff' },
-      { label: 'Orange',     top: '#f97316', bot: '#c2410c', active: '#fdba74', textColor: '#ffffff' },
-      { label: 'Dunkelblau', top: '#1e3a8a', bot: '#172554', active: '#60a5fa', textColor: '#ffffff' },
-      { label: 'Violett',    top: '#7c3aed', bot: '#5b21b6', active: '#c4b5fd', textColor: '#ffffff' }
-    ];
-
-    const DATA_KEY = 'lagerbestand_data_v19';
-    const NAMES_KEY = 'lagerbestand_names_v19';
-    const HISTORY_KEY = 'lagerbestand_history_v19';
-    const COLS_KEY = 'lagerbestand_cols_v19';
+    const DATA_KEY = 'lagerbestand_data_v20';
+    const NAMES_KEY = 'lagerbestand_names_v20';
+    const HISTORY_KEY = 'lagerbestand_history_v20';
+    const COLS_KEY = 'lagerbestand_cols_v20';
 
     let columns = [];
     let stockData = {};
@@ -886,43 +682,38 @@
     let historyData = {};
     let activeCellKey = null;
     let activeCellColId = null;
-    let editingColId = null;
-    let targetDeleteColId = null;
+    let pickerColId = null;
     let lastEditedTimer = null;
     let orderedInputKeys = [];
-    let selectedColorIndex = 0;
     let audioCtx = null;
     let isSyncing = false;
     let lastSyncTime = 0;
 
-    function isLightColor(hexColor) {
-      if (!hexColor) return false;
-      const clean = hexColor.replace('#', '');
-      if (clean.length !== 6) return false;
-      const r = parseInt(clean.slice(0, 2), 16);
-      const g = parseInt(clean.slice(2, 4), 16);
-      const b = parseInt(clean.slice(4, 6), 16);
-      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.72;
-    }
-
-    function findColorIndexByTop(colorTop) {
-      if (!colorTop) return 0;
-      const idx = colorPresets.findIndex(p => p.top.toLowerCase() === colorTop.toLowerCase());
-      return idx >= 0 ? idx : 0;
+    function matchPresetByName(name) {
+      const norm = (name || '').trim().toLowerCase();
+      return COLUMN_PRESETS.find(p => p.name.toLowerCase() === norm) || null;
     }
 
     function normalizeCols(rawList) {
       if (!Array.isArray(rawList) || rawList.length === 0) return null;
       const valid = rawList
         .filter(c => c && typeof c.name === 'string' && c.name.trim() !== '')
-        .map((c, idx) => ({
-          id: c.id || `col_${idx}`,
-          name: c.name.trim(),
-          width: calcColWidth(c.name.trim()),
-          colorTop: c.colorTop || '#7c3aed',
-          colorBot: c.colorBot || '#5b21b6',
-          activeColor: c.activeColor || '#c4b5fd'
-        }));
+        .map((c, idx) => {
+          const matched = matchPresetByName(c.name);
+          const colorTop = matched ? matched.colorTop : (c.colorTop || '#86d668');
+          const colorBot = matched ? matched.colorBot : (c.colorBot || '#6bc24d');
+          const numColor = matched ? matched.numColor : (c.numColor || colorTop);
+          const textColor = matched ? matched.textColor : (c.textColor || '#0f172a');
+          return {
+            id: c.id || `col_${idx}`,
+            name: c.name.trim(),
+            width: calcColWidth(c.name.trim()),
+            colorTop,
+            colorBot,
+            numColor,
+            textColor
+          };
+        });
       return valid.length > 0 ? valid : null;
     }
 
@@ -949,7 +740,7 @@
       if (!CLOUD_SYNC_URL) return;
       try {
         const compact = columns.map(c => ({
-          id: c.id, name: c.name, colorTop: c.colorTop, colorBot: c.colorBot, activeColor: c.activeColor
+          id: c.id, name: c.name, colorTop: c.colorTop, colorBot: c.colorBot, numColor: c.numColor, textColor: c.textColor
         }));
         await fetch(CLOUD_SYNC_URL, {
           method: 'POST', mode: 'no-cors',
@@ -1063,7 +854,7 @@
     function styleTotalElement(el, colId, val) {
       const col = getColumnById(colId);
       el.classList.remove('last-edited-badge');
-      el.style.color = (!val || val <= 0) ? '#ffffff' : (isLightColor(col.activeColor) ? '#fde047' : col.activeColor);
+      el.style.color = (!val || val <= 0) ? '#ffffff' : (col.numColor || col.colorTop);
     }
 
     function highlightLastEditedCell(key) {
@@ -1153,24 +944,16 @@
         </td>
       `).join('');
 
-      const headerCellsHtml = columns.map(col => {
-        const textCol = isLightColor(col.colorTop) ? '#0f172a' : '#ffffff';
-        return `
-          <th id="col_th_${col.id}" style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});color:${textCol};">
-            ${col.name}
-          </th>
-        `;
-      }).join('');
+      const headerCellsHtml = columns.map(col => `
+        <th id="col_th_${col.id}" style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});color:${col.textColor || '#ffffff'};" onclick="openColPickerModal('${col.id}')">
+          ${col.name}
+        </th>
+      `).join('');
 
       thead.innerHTML = `
         <tr class="name-row"><th class="name-label-cell">Name</th>${nameCellsHtml}</tr>
         <tr class="col-headers"><th class="col-size">Size</th>${headerCellsHtml}</tr>
       `;
-
-      columns.forEach(col => {
-        const th = document.getElementById(`col_th_${col.id}`);
-        if (th) attachLongPress(th, () => openEditColModal(col.id), 'col-header-press');
-      });
     }
 
     function renderTable() {
@@ -1226,112 +1009,67 @@
       }
     }
 
-    function renderColorChoicesTo(containerId, activeIndex, onClickName) {
-      document.getElementById(containerId).innerHTML = colorPresets.map((c, i) => `
-        <button type="button" class="color-chip ${i === activeIndex ? 'selected' : ''}" style="background:linear-gradient(180deg,${c.top},${c.bot});color:${c.textColor};" onclick="${onClickName}(${i})">${c.label}</button>
+    function openColPickerModal(colId) {
+      pickerColId = colId;
+      const list = document.getElementById('col-picker-list');
+      list.innerHTML = COLUMN_PRESETS.map((p, idx) => `
+        <button
+          type="button"
+          class="picker-option-btn"
+          style="background:linear-gradient(180deg,${p.colorTop},${p.colorBot});color:${p.textColor};"
+          onclick="selectPresetForColumn(${idx})"
+        >${p.name}</button>
       `).join('');
+      document.getElementById('col-picker-delete-btn').style.display = columns.length > 1 ? 'inline-block' : 'none';
+      document.getElementById('col-picker-modal').classList.add('open');
     }
 
-    function renderPresetNamesTo(containerId, activeName, onClickName) {
-      const norm = (activeName || '').trim().toLowerCase();
-      document.getElementById(containerId).innerHTML = PRESET_COLUMN_NAMES.map(name => `
-        <button type="button" class="preset-name-btn ${name.toLowerCase() === norm ? 'selected' : ''}" onclick="${onClickName}('${name.replace(/'/g, "\\'")}')">${name}</button>
-      `).join('');
+    function closeColPickerModal() {
+      document.getElementById('col-picker-modal').classList.remove('open');
+      pickerColId = null;
     }
 
-    function requestAddColCode() {
-      document.getElementById('add-col-code-input').value = '';
-      document.getElementById('add-code-error').textContent = '';
-      document.getElementById('code-add-modal').classList.add('open');
-    }
-    function closeCodeAddModal() { document.getElementById('code-add-modal').classList.remove('open'); }
-    function verifyAddColCode() {
-      if (document.getElementById('add-col-code-input').value.trim() !== ACCESS_CODE) {
-        document.getElementById('add-code-error').textContent = 'Code falsch';
-        return;
-      }
-      closeCodeAddModal();
-      openAddColModal();
-    }
-    function handleCodeEnter(e, mode) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        mode === 'add' ? verifyAddColCode() : confirmDeleteColumn();
-      }
-    }
-    function selectAddColorPreset(i) { selectedColorIndex = i; renderColorChoicesTo('color-choices', i, 'selectAddColorPreset'); }
-    function selectAddPresetName(n) { document.getElementById('new-col-name').value = n; renderPresetNamesTo('add-preset-names', n, 'selectAddPresetName'); }
-    function openAddColModal() {
-      selectedColorIndex = 0;
-      const input = document.getElementById('new-col-name');
-      input.value = '';
-      renderPresetNamesTo('add-preset-names', '', 'selectAddPresetName');
-      renderColorChoicesTo('color-choices', 0, 'selectAddColorPreset');
-      document.getElementById('add-col-modal').classList.add('open');
-    }
-    function closeAddColModal() { document.getElementById('add-col-modal').classList.remove('open'); }
-    function confirmAddColumn() {
-      const name = document.getElementById('new-col-name').value.trim();
-      if (!name) return;
-      const preset = colorPresets[selectedColorIndex] || colorPresets[0];
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
-      columns.push({ id: slug, name, width: calcColWidth(name), colorTop: preset.top, colorBot: preset.bot, activeColor: preset.active });
-      rows.forEach(r => { stockData[`${r.id}_${slug}`] = 0; historyData[`${r.id}_${slug}`] = []; });
-      saveColumns(true); saveData(); closeAddColModal(); renderTable();
+    function selectPresetForColumn(idx) {
+      if (!pickerColId) return;
+      const preset = COLUMN_PRESETS[idx];
+      const col = columns.find(c => c.id === pickerColId);
+      if (!col || !preset) return;
+
+      col.name = preset.name;
+      col.width = calcColWidth(preset.name);
+      col.colorTop = preset.colorTop;
+      col.colorBot = preset.colorBot;
+      col.numColor = preset.numColor;
+      col.textColor = preset.textColor;
+
+      saveColumns(true);
+      closeColPickerModal();
+      renderTable();
+      playAddBeep();
     }
 
-    function openEditColModal(colId) {
-      const col = getColumnById(colId);
-      if (!col) return;
-      editingColId = colId;
-      document.getElementById('edit-col-title').textContent = `Spalte ändern: ${col.name}`;
-      document.getElementById('edit-col-name-input').value = col.name;
-      renderPresetNamesTo('edit-preset-names', col.name, 'applyEditPresetNameInstant');
-      renderColorChoicesTo('edit-color-choices', findColorIndexByTop(col.colorTop), 'applyEditColorInstant');
-      document.getElementById('edit-delete-row').style.display = columns.length > 1 ? 'block' : 'none';
-      document.getElementById('edit-col-modal').classList.add('open');
-    }
-    function closeEditColModal() { document.getElementById('edit-col-modal').classList.remove('open'); editingColId = null; }
-    function applyColumnUpdate(colId, newName, presetIndex) {
-      const col = columns.find(c => c.id === colId);
-      if (!col) return;
-      const trimmed = (newName || '').trim();
-      if (trimmed) { col.name = trimmed; col.width = calcColWidth(trimmed); }
-      if (typeof presetIndex === 'number' && colorPresets[presetIndex]) {
-        const p = colorPresets[presetIndex];
-        col.colorTop = p.top; col.colorBot = p.bot; col.activeColor = p.active;
-      }
-      saveColumns(true); renderTable(); playAddBeep();
-      document.getElementById('edit-col-title').textContent = `Spalte ändern: ${col.name}`;
-      renderPresetNamesTo('edit-preset-names', col.name, 'applyEditPresetNameInstant');
-      renderColorChoicesTo('edit-color-choices', findColorIndexByTop(col.colorTop), 'applyEditColorInstant');
-    }
-    function applyEditPresetNameInstant(n) { if (editingColId) { document.getElementById('edit-col-name-input').value = n; applyColumnUpdate(editingColId, n, null); } }
-    function applyEditColorInstant(i) { if (editingColId) applyColumnUpdate(editingColId, document.getElementById('edit-col-name-input').value, i); }
-    function applyEditColumnManual() { if (editingColId) { applyColumnUpdate(editingColId, document.getElementById('edit-col-name-input').value, null); closeEditColModal(); } }
-    function openDeleteFromEditModal() { if (!editingColId) return; const id = editingColId; closeEditColModal(); openDeleteColModal(id); }
-
-    function openDeleteColModal(colId) {
-      if (columns.length <= 1) return;
-      targetDeleteColId = colId;
-      document.getElementById('delete-col-title').textContent = `Spalte "${getColumnById(colId).name}" löschen`;
-      document.getElementById('delete-col-code-input').value = '';
-      document.getElementById('delete-code-error').textContent = '';
-      document.getElementById('delete-col-modal').classList.add('open');
-    }
-    function closeDeleteColModal() { document.getElementById('delete-col-modal').classList.remove('open'); targetDeleteColId = null; }
-    function confirmDeleteColumn() {
-      if (!targetDeleteColId) return;
-      if (document.getElementById('delete-col-code-input').value.trim() !== ACCESS_CODE) {
-        document.getElementById('delete-code-error').textContent = 'Code falsch';
-        return;
-      }
-      const id = targetDeleteColId;
+    function deletePickedColumnDirect() {
+      if (!pickerColId || columns.length <= 1) return;
+      const id = pickerColId;
       columns = columns.filter(c => c.id !== id);
       delete namesData[id];
       rows.forEach(r => { delete stockData[`${r.id}_${id}`]; delete historyData[`${r.id}_${id}`]; });
-      saveColumns(true); saveData(); localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
-      closeDeleteColModal(); renderTable();
+      saveColumns(true);
+      saveData();
+      localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
+      closeColPickerModal();
+      renderTable();
+    }
+
+    function addColumnDirect() {
+      const nextPreset = COLUMN_PRESETS[columns.length % COLUMN_PRESETS.length];
+      const slug = 'col_' + Date.now().toString().slice(-5);
+      columns.push(presetToCol(nextPreset, slug));
+      rows.forEach(r => { stockData[`${r.id}_${slug}`] = 0; historyData[`${r.id}_${slug}`] = []; });
+      saveColumns(true);
+      saveData();
+      renderTable();
+      playAddBeep();
     }
 
     function focusNextInput(currentKey, reverse = false) {
@@ -1437,9 +1175,8 @@
       const sizeColW = 114;
       const totalW = Math.max(640, sizeColW + columns.reduce((acc, c) => acc + c.width, 0));
       const titleH = 62, dateH = 38, nameH = 42, thH = 46, rowH = 60;
-      const extraRowsCount = 4; // Bio, Biotherm, Serie 4, Serie 22
       const extraRowH = 78;
-      const totalH = titleH + dateH + nameH + thH + rows.length * rowH + extraRowsCount * extraRowH + 16;
+      const totalH = titleH + dateH + nameH + thH + rows.length * rowH + 4 * extraRowH + 16;
 
       const canvas = document.createElement('canvas');
       canvas.width = totalW * scale;
@@ -1496,7 +1233,7 @@
         ctx.fillStyle = col.colorTop;
         ctx.fillRect(xCursor, y, col.width, thH);
         ctx.strokeRect(xCursor, y, col.width, thH);
-        ctx.fillStyle = isLightColor(col.colorTop) ? '#0f172a' : '#ffffff';
+        ctx.fillStyle = col.textColor || '#ffffff';
         ctx.fillText(col.name, xCursor + col.width / 2, y + thH / 2);
         xCursor += col.width;
       });
@@ -1522,7 +1259,7 @@
             const val = stockData[`${row.id}_${col.id}`] || 0;
             ctx.fillStyle = '#050608';
             ctx.fillRect(xCursor + 7, y + 9, col.width - 14, rowH - 18);
-            ctx.fillStyle = val > 0 ? (isLightColor(col.activeColor) ? '#fde047' : col.activeColor) : '#ffffff';
+            ctx.fillStyle = val > 0 ? (col.numColor || col.colorTop) : '#ffffff';
             ctx.font = '900 20px "Segoe UI", Arial, sans-serif';
             ctx.fillText(String(val), xCursor + col.width / 2, y + rowH / 2);
           }
