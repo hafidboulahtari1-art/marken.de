@@ -668,10 +668,10 @@
       presetToCol(COLUMN_PRESETS[3], 's22')
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v21';
-    const NAMES_KEY = 'lagerbestand_names_v21';
-    const HISTORY_KEY = 'lagerbestand_history_v21';
-    const COLS_KEY = 'lagerbestand_cols_v21';
+    const DATA_KEY = 'lagerbestand_data_v22';
+    const NAMES_KEY = 'lagerbestand_names_v22';
+    const HISTORY_KEY = 'lagerbestand_history_v22';
+    const COLS_KEY = 'lagerbestand_cols_v22';
 
     let columns = [];
     let stockData = {};
@@ -1170,10 +1170,16 @@
     async function savePortraitImage(shareMode = false) {
       const scale = 2;
       const sizeColW = 114;
-      const totalW = Math.max(640, sizeColW + columns.reduce((acc, c) => acc + c.width, 0));
+      const rawTableW = sizeColW + columns.reduce((acc, c) => acc + c.width, 0);
+      const totalW = Math.max(640, rawTableW);
+
+      const extraColSpace = Math.max(0, totalW - rawTableW);
+      const addPerCol = columns.length > 0 ? extraColSpace / columns.length : 0;
+      const colWidths = columns.map(c => c.width + addPerCol);
+
       const titleH = 62, dateH = 38, nameH = 42, thH = 46, rowH = 60;
       const extraRowH = 90;
-      const totalH = titleH + dateH + nameH + thH + rows.length * rowH + 4 * extraRowH + 16;
+      const totalH = titleH + dateH + nameH + thH + rows.length * rowH + 4 * extraRowH + 10;
 
       const canvas = document.createElement('canvas');
       canvas.width = totalW * scale;
@@ -1201,6 +1207,7 @@
       let y = titleH + dateH;
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 2;
+
       ctx.fillStyle = '#2b303a';
       ctx.fillRect(0, y, sizeColW, nameH);
       ctx.strokeRect(0, y, sizeColW, nameH);
@@ -1209,13 +1216,14 @@
       ctx.fillText('Name', sizeColW / 2, y + nameH / 2);
 
       let xCursor = sizeColW;
-      columns.forEach(col => {
+      columns.forEach((col, i) => {
+        const w = colWidths[i];
         ctx.fillStyle = '#050608';
-        ctx.fillRect(xCursor, y, col.width, nameH);
-        ctx.strokeRect(xCursor, y, col.width, nameH);
+        ctx.fillRect(xCursor, y, w, nameH);
+        ctx.strokeRect(xCursor, y, w, nameH);
         ctx.fillStyle = namesData[col.id] ? '#ffffff' : '#64748b';
-        ctx.fillText(namesData[col.id] || '-', xCursor + col.width / 2, y + nameH / 2);
-        xCursor += col.width;
+        ctx.fillText(namesData[col.id] || '-', xCursor + w / 2, y + nameH / 2);
+        xCursor += w;
       });
 
       y += nameH;
@@ -1226,13 +1234,14 @@
       ctx.fillText('Size', sizeColW / 2, y + thH / 2);
 
       xCursor = sizeColW;
-      columns.forEach(col => {
+      columns.forEach((col, i) => {
+        const w = colWidths[i];
         ctx.fillStyle = col.colorTop;
-        ctx.fillRect(xCursor, y, col.width, thH);
-        ctx.strokeRect(xCursor, y, col.width, thH);
+        ctx.fillRect(xCursor, y, w, thH);
+        ctx.strokeRect(xCursor, y, w, thH);
         ctx.fillStyle = col.textColor || '#ffffff';
-        ctx.fillText(col.name, xCursor + col.width / 2, y + thH / 2);
-        xCursor += col.width;
+        ctx.fillText(col.name, xCursor + w / 2, y + thH / 2);
+        xCursor += w;
       });
 
       y += thH;
@@ -1245,22 +1254,23 @@
         ctx.fillText(row.isPallet ? row.label : row.num, sizeColW / 2, y + rowH / 2);
 
         xCursor = sizeColW;
-        columns.forEach(col => {
+        columns.forEach((col, i) => {
+          const w = colWidths[i];
           ctx.fillStyle = '#2c313a';
-          ctx.fillRect(xCursor, y, col.width, rowH);
-          ctx.strokeRect(xCursor, y, col.width, rowH);
+          ctx.fillRect(xCursor, y, w, rowH);
+          ctx.strokeRect(xCursor, y, w, rowH);
           if (!isRowEnabledForCol(row, col)) {
             ctx.fillStyle = '#64748b';
-            ctx.fillText(UNAVAILABLE_SYMBOL, xCursor + col.width / 2, y + rowH / 2);
+            ctx.fillText(UNAVAILABLE_SYMBOL, xCursor + w / 2, y + rowH / 2);
           } else {
             const val = stockData[`${row.id}_${col.id}`] || 0;
             ctx.fillStyle = '#050608';
-            ctx.fillRect(xCursor + 7, y + 9, col.width - 14, rowH - 18);
+            ctx.fillRect(xCursor + 7, y + 9, w - 14, rowH - 18);
             ctx.fillStyle = val > 0 ? (col.numColor || col.colorTop) : '#ffffff';
             ctx.font = '900 20px "Segoe UI", Arial, sans-serif';
-            ctx.fillText(String(val), xCursor + col.width / 2, y + rowH / 2);
+            ctx.fillText(String(val), xCursor + w / 2, y + rowH / 2);
           }
-          xCursor += col.width;
+          xCursor += w;
         });
         y += rowH;
       });
@@ -1299,7 +1309,6 @@
         y += extraRowH;
       };
 
-      y += 6;
       drawGroupCanvas(bioSystems, '#16a34a', '#ffffff');
       drawGroupCanvas(biothermItems, '#60a5fa', '#0f172a');
       drawGroupCanvas(serie4Items, '#1d4ed8', '#ffffff');
