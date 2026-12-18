@@ -411,25 +411,26 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
+    /* خلية القيمة وخلية الكتابة متساويتان في المساحة بوضوح مع زر + صغير */
     .biosystem-body {
       padding: 5px;
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 20px;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
     }
 
-    /* خلية القيمة مدمجة لتترك مساحة كافية لخلية الكتابة */
     .bio-total-badge {
-      flex: 0 0 36px;
-      width: 36px;
-      height: 34px;
-      padding: 0 3px;
+      width: 100%;
+      min-width: 0;
+      height: 36px;
+      padding: 0 2px;
       background-color: #050608;
       border: 1px solid #4b5563;
       border-radius: 4px;
       color: #ffffff;
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -453,21 +454,19 @@
     }
 
     .biosystem-body .qty-input {
-      flex: 1 1 auto;
+      width: 100%;
       min-width: 0;
-      width: auto;
-      height: 34px;
-      padding: 0 3px;
-      font-size: 0.92rem;
+      height: 36px;
+      padding: 0 2px;
+      font-size: 0.98rem;
       font-weight: 800;
     }
 
     .biosystem-body .add-btn {
-      flex: 0 0 23px;
-      width: 23px;
-      min-width: 23px;
-      height: 34px;
-      font-size: 1.05rem;
+      width: 20px;
+      min-width: 20px;
+      height: 36px;
+      font-size: 0.98rem;
     }
 
     .footer-actions {
@@ -1140,7 +1139,7 @@
                 type="number"
                 class="qty-input"
                 id="input_${bio.id}"
-                placeholder="0"
+                placeholder=""
                 inputmode="numeric"
                 enterkeyhint="next"
                 onkeydown="handleKey(event, '${bio.id}', '${bio.id}')"
