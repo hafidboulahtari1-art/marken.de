@@ -158,11 +158,6 @@
       cursor: pointer;
     }
 
-    thead tr.col-headers th.col-header-press {
-      filter: brightness(1.08);
-      box-shadow: inset 0 0 0 2px #0f172a;
-    }
-
     .col-size,
     .size-cell,
     .name-label-cell {
@@ -445,6 +440,16 @@
       gap: 7px;
     }
 
+    .picker-mode-banner {
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 4px 6px;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 2px;
+    }
+
     .picker-option-btn {
       width: 100%;
       padding: 14px 16px;
@@ -460,11 +465,55 @@
     .picker-option-btn:hover { transform: scale(1.015); box-shadow: 0 0 0 2px #ffffff; }
     .picker-option-btn:active { transform: scale(0.985); }
 
+    /* خلية فارغة في أسفل القائمة لإضافة اسم جديد */
+    .picker-custom-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .picker-custom-input {
+      width: 100%;
+      height: 46px;
+      background: #080a0f;
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 0 10px;
+      outline: none;
+    }
+
+    .picker-custom-input:focus {
+      border-style: solid;
+      border-color: #34d399;
+    }
+
+    .picker-custom-add-btn {
+      height: 46px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #34d399, #10b981);
+      color: #06281e;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .picker-footer-row {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 8px;
       margin-top: 4px;
+    }
+
+    .picker-footer-row.add-only {
+      grid-template-columns: 1fr;
     }
 
     .picker-cancel-btn {
@@ -523,7 +572,7 @@
         <button type="button" class="icon-header-btn" id="sync-btn" title="Jetzt synchronisieren" onclick="pullColumnsFromCloud(true)">
           <span id="sync-icon">↻</span>
         </button>
-        <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="addColumnDirect()">+ Spalte</button>
+        <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="openAddColPickerModal()">+ Spalte</button>
         <button type="button" class="icon-header-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
       </div>
     </div>
@@ -544,11 +593,23 @@
     </div>
   </div>
 
-  <!-- قائمة اختيار العمود واللون بدون أكواد -->
+  <!-- قائمة اختيار العمود واللون (إضافة أو تعديل) بدون أكواد -->
   <div id="col-picker-modal" class="modal-backdrop" onclick="closeColPickerModal()">
     <div class="picker-modal-box" onclick="event.stopPropagation()">
+      <div class="picker-mode-banner" id="col-picker-banner">Spalte wählen</div>
       <div id="col-picker-list" style="display:flex;flex-direction:column;gap:7px;"></div>
-      <div class="picker-footer-row">
+      <div class="picker-custom-row">
+        <input
+          type="text"
+          id="picker-custom-name"
+          class="picker-custom-input"
+          placeholder=""
+          aria-label="Neuer Spaltenname"
+          onkeydown="if(event.key==='Enter')submitCustomColumnName()"
+        >
+        <button type="button" class="picker-custom-add-btn" id="picker-custom-btn" onclick="submitCustomColumnName()">OK</button>
+      </div>
+      <div class="picker-footer-row" id="col-picker-footer">
         <button type="button" class="picker-cancel-btn" onclick="closeColPickerModal()">Abbrechen</button>
         <button type="button" class="picker-delete-btn" id="col-picker-delete-btn" onclick="deletePickedColumnDirect()">Spalte löschen</button>
       </div>
@@ -592,6 +653,13 @@
       { name: 'Coolguard Boxen', colorTop: '#dbeafe', colorBot: '#bfdbfe', numColor: '#dbeafe', textColor: '#0f172a' },
       { name: 'Innenkarton',     colorTop: '#7c4a27', colorBot: '#5c351a', numColor: '#c2885b', textColor: '#ffffff' },
       { name: 'Außenkarton',     colorTop: '#3f6212', colorBot: '#2e4a0d', numColor: '#84cc16', textColor: '#ffffff' }
+    ];
+
+    const CUSTOM_COLOR_PALETTE = [
+      { colorTop: '#a855f7', colorBot: '#7e22ce', numColor: '#d8b4fe', textColor: '#ffffff' },
+      { colorTop: '#f97316', colorBot: '#c2410c', numColor: '#fdba74', textColor: '#ffffff' },
+      { colorTop: '#06b6d4', colorBot: '#0e7490', numColor: '#67e8f9', textColor: '#0f172a' },
+      { colorTop: '#ec4899', colorBot: '#be185d', numColor: '#f9a8d4', textColor: '#ffffff' }
     ];
 
     const ALLOWED_SIZES_BY_NAME = {
@@ -668,10 +736,10 @@
       presetToCol(COLUMN_PRESETS[3], 's22')
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v22';
-    const NAMES_KEY = 'lagerbestand_names_v22';
-    const HISTORY_KEY = 'lagerbestand_history_v22';
-    const COLS_KEY = 'lagerbestand_cols_v22';
+    const DATA_KEY = 'lagerbestand_data_v23';
+    const NAMES_KEY = 'lagerbestand_names_v23';
+    const HISTORY_KEY = 'lagerbestand_history_v23';
+    const COLS_KEY = 'lagerbestand_cols_v23';
 
     let columns = [];
     let stockData = {};
@@ -679,6 +747,7 @@
     let historyData = {};
     let activeCellKey = null;
     let activeCellColId = null;
+    let pickerMode = 'edit'; // 'edit' | 'add'
     let pickerColId = null;
     let lastEditedTimer = null;
     let orderedInputKeys = [];
@@ -691,16 +760,21 @@
       return COLUMN_PRESETS.find(p => p.name.toLowerCase() === norm) || null;
     }
 
+    function getCustomColorForIndex(index) {
+      return CUSTOM_COLOR_PALETTE[index % CUSTOM_COLOR_PALETTE.length];
+    }
+
     function normalizeCols(rawList) {
       if (!Array.isArray(rawList) || rawList.length === 0) return null;
       const valid = rawList
         .filter(c => c && typeof c.name === 'string' && c.name.trim() !== '')
         .map((c, idx) => {
           const matched = matchPresetByName(c.name);
-          const colorTop = matched ? matched.colorTop : (c.colorTop || '#86d668');
-          const colorBot = matched ? matched.colorBot : (c.colorBot || '#6bc24d');
-          const numColor = matched ? matched.numColor : (c.numColor || colorTop);
-          const textColor = matched ? matched.textColor : (c.textColor || '#0f172a');
+          const fallback = getCustomColorForIndex(idx);
+          const colorTop = matched ? matched.colorTop : (c.colorTop || fallback.colorTop);
+          const colorBot = matched ? matched.colorBot : (c.colorBot || fallback.colorBot);
+          const numColor = matched ? matched.numColor : (c.numColor || fallback.numColor);
+          const textColor = matched ? matched.textColor : (c.textColor || fallback.textColor);
           return {
             id: c.id || `col_${idx}`,
             name: c.name.trim(),
@@ -1006,19 +1080,44 @@
       }
     }
 
-    function openColPickerModal(colId) {
-      pickerColId = colId;
+    function renderPickerOptions() {
       const list = document.getElementById('col-picker-list');
       list.innerHTML = COLUMN_PRESETS.map((p, idx) => `
         <button
           type="button"
           class="picker-option-btn"
           style="background:linear-gradient(180deg,${p.colorTop},${p.colorBot});color:${p.textColor};"
-          onclick="selectPresetForColumn(${idx})"
+          onclick="selectPresetFromPicker(${idx})"
         >${p.name}</button>
       `).join('');
+    }
+
+    function openColPickerModal(colId) {
+      pickerMode = 'edit';
+      pickerColId = colId;
+      const col = getColumnById(colId);
+      document.getElementById('col-picker-banner').textContent = `Spalte ändern: ${col ? col.name : ''}`;
+      document.getElementById('picker-custom-name').value = '';
+      document.getElementById('picker-custom-btn').textContent = 'Ändern';
+      const footer = document.getElementById('col-picker-footer');
+      footer.classList.remove('add-only');
       document.getElementById('col-picker-delete-btn').style.display = columns.length > 1 ? 'inline-block' : 'none';
+      renderPickerOptions();
       document.getElementById('col-picker-modal').classList.add('open');
+    }
+
+    function openAddColPickerModal() {
+      pickerMode = 'add';
+      pickerColId = null;
+      document.getElementById('col-picker-banner').textContent = '+ Spalte';
+      document.getElementById('picker-custom-name').value = '';
+      document.getElementById('picker-custom-btn').textContent = '+';
+      const footer = document.getElementById('col-picker-footer');
+      footer.classList.add('add-only');
+      document.getElementById('col-picker-delete-btn').style.display = 'none';
+      renderPickerOptions();
+      document.getElementById('col-picker-modal').classList.add('open');
+      setTimeout(() => document.getElementById('picker-custom-name').focus(), 40);
     }
 
     function closeColPickerModal() {
@@ -1026,20 +1125,68 @@
       pickerColId = null;
     }
 
-    function selectPresetForColumn(idx) {
-      if (!pickerColId) return;
+    function selectPresetFromPicker(idx) {
       const preset = COLUMN_PRESETS[idx];
-      const col = columns.find(c => c.id === pickerColId);
-      if (!col || !preset) return;
+      if (!preset) return;
 
-      col.name = preset.name;
-      col.width = calcColWidth(preset.name);
-      col.colorTop = preset.colorTop;
-      col.colorBot = preset.colorBot;
-      col.numColor = preset.numColor;
-      col.textColor = preset.textColor;
+      if (pickerMode === 'add') {
+        const slug = 'col_' + Date.now().toString().slice(-5);
+        columns.push(presetToCol(preset, slug));
+        rows.forEach(r => { stockData[`${r.id}_${slug}`] = 0; historyData[`${r.id}_${slug}`] = []; });
+        saveColumns(true);
+        saveData();
+      } else {
+        const col = columns.find(c => c.id === pickerColId);
+        if (!col) return;
+        col.name = preset.name;
+        col.width = calcColWidth(preset.name);
+        col.colorTop = preset.colorTop;
+        col.colorBot = preset.colorBot;
+        col.numColor = preset.numColor;
+        col.textColor = preset.textColor;
+        saveColumns(true);
+      }
 
-      saveColumns(true);
+      closeColPickerModal();
+      renderTable();
+      playAddBeep();
+    }
+
+    function submitCustomColumnName() {
+      const input = document.getElementById('picker-custom-name');
+      const name = input ? input.value.trim() : '';
+      if (!name) return;
+
+      const matched = matchPresetByName(name);
+      const customPalette = getCustomColorForIndex(columns.length);
+      const palette = matched || customPalette;
+
+      if (pickerMode === 'add') {
+        const slug = 'col_' + Date.now().toString().slice(-5);
+        columns.push({
+          id: slug,
+          name,
+          width: calcColWidth(name),
+          colorTop: palette.colorTop,
+          colorBot: palette.colorBot,
+          numColor: palette.numColor,
+          textColor: palette.textColor
+        });
+        rows.forEach(r => { stockData[`${r.id}_${slug}`] = 0; historyData[`${r.id}_${slug}`] = []; });
+        saveColumns(true);
+        saveData();
+      } else {
+        const col = columns.find(c => c.id === pickerColId);
+        if (!col) return;
+        col.name = name;
+        col.width = calcColWidth(name);
+        col.colorTop = palette.colorTop;
+        col.colorBot = palette.colorBot;
+        col.numColor = palette.numColor;
+        col.textColor = palette.textColor;
+        saveColumns(true);
+      }
+
       closeColPickerModal();
       renderTable();
       playAddBeep();
@@ -1056,17 +1203,6 @@
       localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
       closeColPickerModal();
       renderTable();
-    }
-
-    function addColumnDirect() {
-      const nextPreset = COLUMN_PRESETS[columns.length % COLUMN_PRESETS.length];
-      const slug = 'col_' + Date.now().toString().slice(-5);
-      columns.push(presetToCol(nextPreset, slug));
-      rows.forEach(r => { stockData[`${r.id}_${slug}`] = 0; historyData[`${r.id}_${slug}`] = []; });
-      saveColumns(true);
-      saveData();
-      renderTable();
-      playAddBeep();
     }
 
     function focusNextInput(currentKey, reverse = false) {
