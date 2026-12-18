@@ -350,7 +350,6 @@
     .add-btn:hover { background-color: #10b981; }
     .add-btn:active { transform: scale(0.92); }
 
-    /* قسم Bio System |, ||, ||| في خط أفقي واحد تحت الجدول */
     .biosystem-strip {
       flex-shrink: 0;
       display: grid;
@@ -411,7 +410,6 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
-    /* خلية القيمة وخلية الكتابة متساويتان في المساحة بوضوح مع زر + صغير */
     .biosystem-body {
       padding: 5px;
       display: grid;
@@ -567,39 +565,77 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
     }
 
-    .add-col-modal-box {
+    .add-col-modal-box,
+    .edit-col-modal-box {
       background: #1b2029;
       border: 2px solid #64748b;
       border-radius: 16px;
       max-width: 560px;
       width: 96%;
-      min-height: 360px;
-      padding: 26px 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px 18px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 14px;
     }
 
     .add-col-title {
       color: #ffffff;
-      font-size: 1.45rem;
+      font-size: 1.32rem;
       font-weight: 800;
-      margin-bottom: 18px;
+    }
+
+    .section-label {
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-align: right;
+      margin-bottom: 6px;
+    }
+
+    .preset-names-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .preset-name-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 2px solid #475569;
+      background: #0b0e14;
+      color: #f8fafc;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s, transform 0.1s;
+    }
+
+    .preset-name-btn:hover {
+      border-color: #94a3b8;
+      background: #172030;
+    }
+
+    .preset-name-btn.selected {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
     }
 
     .add-col-input {
       width: 100%;
-      height: 48px;
+      height: 44px;
       background: #080a0d;
-      border: 2px solid #22c55e;
+      border: 2px solid #475569;
       border-radius: 9px;
       color: #fff;
-      padding: 0 14px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin-bottom: 20px;
+      padding: 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
       outline: none;
       text-align: center;
     }
@@ -645,18 +681,27 @@
 
     .color-choices {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .color-choices {
+        grid-template-columns: repeat(5, 1fr);
+      }
     }
 
     .color-chip {
-      height: 44px;
+      height: 42px;
       border-radius: 8px;
       border: 2px solid rgba(255, 255, 255, 0.25);
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 800;
+      padding: 0 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
       display: flex;
       align-items: center;
@@ -670,28 +715,48 @@
     .color-chip.selected {
       border-color: #ffffff;
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
-      transform: scale(1.04);
+      transform: scale(1.03);
     }
 
     .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .modal-btn {
-      padding: 13px;
+      padding: 12px;
       border: none;
       border-radius: 9px;
       color: #ffffff;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
       cursor: pointer;
     }
 
     .modal-cancel { background: #64748b; }
     .modal-confirm { background: #dc2626; }
     .modal-add { background: #22c55e; color: #052e16; }
+
+    .edit-delete-row {
+      margin-top: 2px;
+    }
+
+    .edit-delete-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      border-radius: 9px;
+      background: rgba(185, 28, 28, 0.25);
+      color: #fca5a5;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .edit-delete-btn:hover {
+      background: rgba(185, 28, 28, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -716,7 +781,6 @@
       </table>
     </div>
 
-    <!-- قسم Bio System |, ||, ||| في خط أفقي واحد تحت الجدول -->
     <div class="biosystem-strip" id="biosystem-section"></div>
 
     <div class="footer-actions">
@@ -742,9 +806,14 @@
   <!-- نافذة إضافة عمود جديد -->
   <div id="add-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeAddColModal()">
     <div class="add-col-modal-box" onclick="event.stopPropagation()">
+      <p class="add-col-title">Neue Spalte hinzufügen</p>
       <div>
-        <p class="add-col-title">Neue Spalte hinzufügen</p>
-        <input type="text" id="new-col-name" class="add-col-input" placeholder="Spaltenname (z.B. Coolguard)" onkeydown="if(event.key==='Enter')confirmAddColumn()">
+        <div class="section-label">قائمة الأسماء الجاهزة</div>
+        <div class="preset-names-grid" id="add-preset-names"></div>
+        <input type="text" id="new-col-name" class="add-col-input" placeholder="أو اكتب اسم العمود يدوياً..." onkeydown="if(event.key==='Enter')confirmAddColumn()">
+      </div>
+      <div>
+        <div class="section-label">اختر لون الخلية</div>
         <div class="color-choices" id="color-choices"></div>
       </div>
       <div class="modal-actions">
@@ -754,7 +823,30 @@
     </div>
   </div>
 
-  <!-- نافذة الضغط المطول على اسم العمود لحذفه بالرمز السري -->
+  <!-- نافذة الضغط المطول على اسم العمود: تغيير الاسم واللون فوراً -->
+  <div id="edit-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeEditColModal()">
+    <div class="edit-col-modal-box" onclick="event.stopPropagation()">
+      <p class="add-col-title" id="edit-col-title">تغيير العمود</p>
+      <div>
+        <div class="section-label">اختر الاسم (يتغيّر فوراً)</div>
+        <div class="preset-names-grid" id="edit-preset-names"></div>
+        <input type="text" id="edit-col-name-input" class="add-col-input" placeholder="أو اسم مخصص..." onkeydown="if(event.key==='Enter')applyEditColumnManual()">
+      </div>
+      <div>
+        <div class="section-label">اختر لون الخلية (يتغيّر فوراً)</div>
+        <div class="color-choices" id="edit-color-choices"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-cancel" onclick="closeEditColModal()">إغلاق</button>
+        <button type="button" class="modal-btn modal-add" onclick="applyEditColumnManual()">حفظ التغيير</button>
+      </div>
+      <div class="edit-delete-row" id="edit-delete-row">
+        <button type="button" class="edit-delete-btn" onclick="openDeleteFromEditModal()">حذف هذا العمود (بالرمز السري)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة حذف العمود بالرمز السري -->
   <div id="delete-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeDeleteColModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <p class="modal-text" id="delete-col-title">Spalte löschen</p>
@@ -797,6 +889,17 @@
 
     const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwSYSfFm38ss7enNhsx78rxWH75k7KDhUDtas7qCGfE5zUGGMfwTHF2faBIwV2aJd7cqA/exec';
 
+    const PRESET_COLUMN_NAMES = [
+      'Credo Boxen',
+      'Nested Credo',
+      'Tics-S4',
+      'Tics-20M',
+      'Tics-S22',
+      'Coolguard',
+      'Innenkarton',
+      'Außenkarton'
+    ];
+
     const ALLOWED_SIZES_BY_NAME = {
       'coolguard': ['12', '28', '56', '96'],
       'nested credo': ['04', '12', '28', '56'],
@@ -827,21 +930,23 @@
     }
 
     const defaultColumns = [
-      { id: 'credo', name: 'Credo Boxen', width: calcColWidth('Credo Boxen'), colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
-      { id: 's4',    name: "Tic's-S4",    width: calcColWidth("Tic's-S4"),    colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
-      { id: '20m',   name: "Tic's-20M",   width: calcColWidth("Tic's-20M"),   colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
-      { id: 's22',   name: "Tic's-S22",   width: calcColWidth("Tic's-S22"),   colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
+      { id: 'credo', name: 'Credo Boxen', width: calcColWidth('Credo Boxen'), colorTop: '#22c55e', colorBot: '#15803d', activeColor: '#4ade80' },
+      { id: 's4',    name: 'Tics-S4',     width: calcColWidth('Tics-S4'),     colorTop: '#3b82f6', colorBot: '#1d4ed8', activeColor: '#93c5fd' },
+      { id: '20m',   name: 'Tics-20M',    width: calcColWidth('Tics-20M'),    colorTop: '#cbd5e1', colorBot: '#94a3b8', activeColor: '#f8fafc' },
+      { id: 's22',   name: 'Tics-S22',    width: calcColWidth('Tics-S22'),    colorTop: '#ef4444', colorBot: '#b91c1c', activeColor: '#fca5a5' }
     ];
 
     const colorPresets = [
-      { label: 'Braun',  top: '#92400e', bot: '#78350f', active: '#fbbf24', textColor: '#ffffff' },
-      { label: 'Grün',   top: '#22c55e', bot: '#15803d', active: '#4ade80', textColor: '#ffffff' },
-      { label: 'Weiß',   top: '#f8fafc', bot: '#cbd5e1', active: '#ffffff', textColor: '#0f172a' },
-      { label: 'Violett',top: '#8b5cf6', bot: '#6d28d9', active: '#c4b5fd', textColor: '#ffffff' },
-      { label: 'Gelb',   top: '#eab308', bot: '#ca8a04', active: '#fde047', textColor: '#1e293b' },
-      { label: 'Cyan',   top: '#06b6d4', bot: '#0891b2', active: '#67e8f9', textColor: '#ffffff' },
-      { label: 'Rosa',   top: '#ec4899', bot: '#db2777', active: '#f9a8d4', textColor: '#ffffff' },
-      { label: 'Blau',   top: '#3b82f6', bot: '#1d4ed8', active: '#93c5fd', textColor: '#ffffff' }
+      { label: 'الأخضر',        top: '#22c55e', bot: '#15803d', active: '#4ade80', textColor: '#ffffff' },
+      { label: 'البني',         top: '#92400e', bot: '#78350f', active: '#fbbf24', textColor: '#ffffff' },
+      { label: 'الأزرق',        top: '#3b82f6', bot: '#1d4ed8', active: '#93c5fd', textColor: '#ffffff' },
+      { label: 'الرمادي الفاتح', top: '#cbd5e1', bot: '#94a3b8', active: '#f8fafc', textColor: '#0f172a' },
+      { label: 'الأحمر',        top: '#ef4444', bot: '#b91c1c', active: '#fca5a5', textColor: '#ffffff' },
+      { label: 'الأصفر',        top: '#eab308', bot: '#ca8a04', active: '#fde047', textColor: '#1e293b' },
+      { label: 'البنفسجي',      top: '#a855f7', bot: '#7e22ce', active: '#d8b4fe', textColor: '#ffffff' },
+      { label: 'البرتقالي',     top: '#f97316', bot: '#c2410c', active: '#fdba74', textColor: '#ffffff' },
+      { label: 'الأزرق الداكن', top: '#1e3a8a', bot: '#172554', active: '#60a5fa', textColor: '#ffffff' },
+      { label: 'الفيوليت',      top: '#7c3aed', bot: '#5b21b6', active: '#c4b5fd', textColor: '#ffffff' }
     ];
 
     const DATA_KEY = 'lagerbestand_data_v18';
@@ -855,6 +960,7 @@
     let historyData = {};
     let activeCellKey = null;
     let activeCellColId = null;
+    let editingColId = null;
     let targetDeleteColId = null;
     let lastEditedTimer = null;
     let orderedInputKeys = [];
@@ -874,6 +980,13 @@
       return luminance > 0.72;
     }
 
+    function findColorIndexByTop(colorTop) {
+      if (!colorTop) return 0;
+      const target = colorTop.toLowerCase();
+      const idx = colorPresets.findIndex(p => p.top.toLowerCase() === target);
+      return idx >= 0 ? idx : 0;
+    }
+
     function normalizeCols(rawList) {
       if (!Array.isArray(rawList) || rawList.length === 0) return null;
       const valid = rawList
@@ -882,8 +995,8 @@
           id: c.id || `col_${idx}`,
           name: c.name.trim(),
           width: calcColWidth(c.name.trim()),
-          colorTop: c.colorTop || '#8b5cf6',
-          colorBot: c.colorBot || '#6d28d9',
+          colorTop: c.colorTop || '#7c3aed',
+          colorBot: c.colorBot || '#5b21b6',
           activeColor: c.activeColor || '#c4b5fd'
         }));
       return valid.length > 0 ? valid : null;
@@ -1192,7 +1305,7 @@
       columns.forEach(col => {
         const thEl = document.getElementById(`col_th_${col.id}`);
         if (thEl) {
-          attachLongPress(thEl, () => openDeleteColModal(col.id), 'col-header-press');
+          attachLongPress(thEl, () => openEditColModal(col.id), 'col-header-press');
         }
       });
     }
@@ -1280,6 +1393,37 @@
       }
     }
 
+    function renderColorChoicesTo(containerId, activeIndex, onClickName) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = colorPresets.map((c, i) => {
+        const textColor = c.textColor || (isLightColor(c.top) ? '#0f172a' : '#ffffff');
+        return `
+          <button
+            type="button"
+            class="color-chip ${i === activeIndex ? 'selected' : ''}"
+            style="background: linear-gradient(180deg, ${c.top}, ${c.bot});color:${textColor};"
+            onclick="${onClickName}(${i})"
+          >${c.label}</button>
+        `;
+      }).join('');
+    }
+
+    function renderPresetNamesTo(containerId, activeName, onClickName) {
+      const container = document.getElementById(containerId);
+      const normActive = (activeName || '').trim().toLowerCase();
+      container.innerHTML = PRESET_COLUMN_NAMES.map(name => {
+        const isSel = name.toLowerCase() === normActive;
+        const safeName = name.replace(/'/g, "\\'");
+        return `
+          <button
+            type="button"
+            class="preset-name-btn ${isSel ? 'selected' : ''}"
+            onclick="${onClickName}('${safeName}')"
+          >${name}</button>
+        `;
+      }).join('');
+    }
+
     function requestAddColCode() {
       document.getElementById('add-col-code-input').value = '';
       document.getElementById('add-code-error').textContent = '';
@@ -1309,32 +1453,25 @@
       }
     }
 
-    function renderColorChoices() {
-      const container = document.getElementById('color-choices');
-      container.innerHTML = colorPresets.map((c, i) => {
-        const textColor = c.textColor || (isLightColor(c.top) ? '#0f172a' : '#ffffff');
-        return `
-          <button
-            type="button"
-            class="color-chip ${i === selectedColorIndex ? 'selected' : ''}"
-            style="background: linear-gradient(180deg, ${c.top}, ${c.bot});color:${textColor};"
-            onclick="selectColorPreset(${i})"
-          >${c.label}</button>
-        `;
-      }).join('');
+    function selectAddColorPreset(index) {
+      selectedColorIndex = index;
+      renderColorChoicesTo('color-choices', selectedColorIndex, 'selectAddColorPreset');
     }
 
-    function selectColorPreset(index) {
-      selectedColorIndex = index;
-      renderColorChoices();
+    function selectAddPresetName(name) {
+      document.getElementById('new-col-name').value = name;
+      renderPresetNamesTo('add-preset-names', name, 'selectAddPresetName');
     }
 
     function openAddColModal() {
       selectedColorIndex = 0;
-      document.getElementById('new-col-name').value = '';
-      renderColorChoices();
+      const input = document.getElementById('new-col-name');
+      input.value = '';
+      renderPresetNamesTo('add-preset-names', '', 'selectAddPresetName');
+      renderColorChoicesTo('color-choices', selectedColorIndex, 'selectAddColorPreset');
+      input.oninput = () => renderPresetNamesTo('add-preset-names', input.value, 'selectAddPresetName');
       document.getElementById('add-col-modal').classList.add('open');
-      setTimeout(() => document.getElementById('new-col-name').focus(), 50);
+      setTimeout(() => input.focus(), 50);
     }
 
     function closeAddColModal() {
@@ -1368,6 +1505,75 @@
       saveData();
       closeAddColModal();
       renderTable();
+    }
+
+    function openEditColModal(colId) {
+      const col = getColumnById(colId);
+      if (!col) return;
+      editingColId = colId;
+      document.getElementById('edit-col-title').textContent = `تغيير العمود: ${col.name}`;
+      const input = document.getElementById('edit-col-name-input');
+      input.value = col.name;
+      const colorIdx = findColorIndexByTop(col.colorTop);
+
+      renderPresetNamesTo('edit-preset-names', col.name, 'applyEditPresetNameInstant');
+      renderColorChoicesTo('edit-color-choices', colorIdx, 'applyEditColorInstant');
+      document.getElementById('edit-delete-row').style.display = columns.length > 1 ? 'block' : 'none';
+      document.getElementById('edit-col-modal').classList.add('open');
+    }
+
+    function closeEditColModal() {
+      document.getElementById('edit-col-modal').classList.remove('open');
+      editingColId = null;
+    }
+
+    function applyColumnUpdate(colId, newName, presetIndex) {
+      const col = columns.find(c => c.id === colId);
+      if (!col) return;
+      const trimmed = (newName || '').trim();
+      if (trimmed) {
+        col.name = trimmed;
+        col.width = calcColWidth(trimmed);
+      }
+      if (typeof presetIndex === 'number' && colorPresets[presetIndex]) {
+        const preset = colorPresets[presetIndex];
+        col.colorTop = preset.top;
+        col.colorBot = preset.bot;
+        col.activeColor = preset.active;
+      }
+
+      saveColumns(true);
+      renderTable();
+      playAddBeep();
+      document.getElementById('edit-col-title').textContent = `تغيير العمود: ${col.name}`;
+      renderPresetNamesTo('edit-preset-names', col.name, 'applyEditPresetNameInstant');
+      renderColorChoicesTo('edit-color-choices', findColorIndexByTop(col.colorTop), 'applyEditColorInstant');
+    }
+
+    function applyEditPresetNameInstant(name) {
+      if (!editingColId) return;
+      document.getElementById('edit-col-name-input').value = name;
+      applyColumnUpdate(editingColId, name, null);
+    }
+
+    function applyEditColorInstant(index) {
+      if (!editingColId) return;
+      const currentName = document.getElementById('edit-col-name-input').value;
+      applyColumnUpdate(editingColId, currentName, index);
+    }
+
+    function applyEditColumnManual() {
+      if (!editingColId) return;
+      const currentName = document.getElementById('edit-col-name-input').value;
+      applyColumnUpdate(editingColId, currentName, null);
+      closeEditColModal();
+    }
+
+    function openDeleteFromEditModal() {
+      if (!editingColId) return;
+      const colId = editingColId;
+      closeEditColModal();
+      openDeleteColModal(colId);
     }
 
     function openDeleteColModal(colId) {
