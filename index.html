@@ -567,10 +567,11 @@
 
     .add-col-modal-box,
     .edit-col-modal-box {
+      direction: ltr;
       background: #1b2029;
       border: 2px solid #64748b;
       border-radius: 16px;
-      max-width: 560px;
+      max-width: 580px;
       width: 96%;
       max-height: 92vh;
       overflow-y: auto;
@@ -592,7 +593,7 @@
       color: #cbd5e1;
       font-size: 0.88rem;
       font-weight: 800;
-      text-align: right;
+      text-align: left;
       margin-bottom: 6px;
     }
 
@@ -685,7 +686,7 @@
       gap: 8px;
     }
 
-    @media (min-width: 480px) {
+    @media (min-width: 500px) {
       .color-choices {
         grid-template-columns: repeat(5, 1fr);
       }
@@ -696,7 +697,7 @@
       border-radius: 8px;
       border: 2px solid rgba(255, 255, 255, 0.25);
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 800;
       padding: 0 4px;
       white-space: nowrap;
@@ -790,7 +791,7 @@
     </div>
   </div>
 
-  <!-- نافذة إدخال الرمز السري لإضافة عمود -->
+  <!-- Code-Modal für neue Spalte -->
   <div id="code-add-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeCodeAddModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <p class="modal-text">Code eingeben</p>
@@ -803,17 +804,17 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة عمود جديد -->
+  <!-- Neue Spalte hinzufügen -->
   <div id="add-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeAddColModal()">
     <div class="add-col-modal-box" onclick="event.stopPropagation()">
       <p class="add-col-title">Neue Spalte hinzufügen</p>
       <div>
-        <div class="section-label">قائمة الأسماء الجاهزة</div>
+        <div class="section-label">Vorlagen (sofort auswählbar)</div>
         <div class="preset-names-grid" id="add-preset-names"></div>
-        <input type="text" id="new-col-name" class="add-col-input" placeholder="أو اكتب اسم العمود يدوياً..." onkeydown="if(event.key==='Enter')confirmAddColumn()">
+        <input type="text" id="new-col-name" class="add-col-input" placeholder="Oder Spaltenname eingeben..." onkeydown="if(event.key==='Enter')confirmAddColumn()">
       </div>
       <div>
-        <div class="section-label">اختر لون الخلية</div>
+        <div class="section-label">Zellenfarbe wählen</div>
         <div class="color-choices" id="color-choices"></div>
       </div>
       <div class="modal-actions">
@@ -823,30 +824,30 @@
     </div>
   </div>
 
-  <!-- نافذة الضغط المطول على اسم العمود: تغيير الاسم واللون فوراً -->
+  <!-- Spalte ändern (Long-Press auf Spaltenkopf) -->
   <div id="edit-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeEditColModal()">
     <div class="edit-col-modal-box" onclick="event.stopPropagation()">
-      <p class="add-col-title" id="edit-col-title">تغيير العمود</p>
+      <p class="add-col-title" id="edit-col-title">Spalte ändern</p>
       <div>
-        <div class="section-label">اختر الاسم (يتغيّر فوراً)</div>
+        <div class="section-label">Name wählen (sofort aktiv)</div>
         <div class="preset-names-grid" id="edit-preset-names"></div>
-        <input type="text" id="edit-col-name-input" class="add-col-input" placeholder="أو اسم مخصص..." onkeydown="if(event.key==='Enter')applyEditColumnManual()">
+        <input type="text" id="edit-col-name-input" class="add-col-input" placeholder="Oder eigener Name..." onkeydown="if(event.key==='Enter')applyEditColumnManual()">
       </div>
       <div>
-        <div class="section-label">اختر لون الخلية (يتغيّر فوراً)</div>
+        <div class="section-label">Zellenfarbe wählen (sofort aktiv)</div>
         <div class="color-choices" id="edit-color-choices"></div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="modal-btn modal-cancel" onclick="closeEditColModal()">إغلاق</button>
-        <button type="button" class="modal-btn modal-add" onclick="applyEditColumnManual()">حفظ التغيير</button>
+        <button type="button" class="modal-btn modal-cancel" onclick="closeEditColModal()">Schließen</button>
+        <button type="button" class="modal-btn modal-add" onclick="applyEditColumnManual()">Speichern</button>
       </div>
       <div class="edit-delete-row" id="edit-delete-row">
-        <button type="button" class="edit-delete-btn" onclick="openDeleteFromEditModal()">حذف هذا العمود (بالرمز السري)</button>
+        <button type="button" class="edit-delete-btn" onclick="openDeleteFromEditModal()">Spalte löschen (mit Code)</button>
       </div>
     </div>
   </div>
 
-  <!-- نافذة حذف العمود بالرمز السري -->
+  <!-- Spalte löschen -->
   <div id="delete-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeDeleteColModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <p class="modal-text" id="delete-col-title">Spalte löschen</p>
@@ -859,7 +860,7 @@
     </div>
   </div>
 
-  <!-- نافذة الضغط المطول على خلية العدد -->
+  <!-- Zellmenü -->
   <div id="cell-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeCellModal()">
     <div class="cell-modal-box" onclick="event.stopPropagation()">
       <div class="cell-modal-title" id="cell-modal-title">04L - Credo Boxen</div>
@@ -871,7 +872,7 @@
     </div>
   </div>
 
-  <!-- نافذة تأكيد RESET -->
+  <!-- RESET Bestätigung -->
   <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <p class="modal-text">Möchten Sie wirklich alle Werte und Namen zurücksetzen?</p>
@@ -937,16 +938,16 @@
     ];
 
     const colorPresets = [
-      { label: 'الأخضر',        top: '#22c55e', bot: '#15803d', active: '#4ade80', textColor: '#ffffff' },
-      { label: 'البني',         top: '#92400e', bot: '#78350f', active: '#fbbf24', textColor: '#ffffff' },
-      { label: 'الأزرق',        top: '#3b82f6', bot: '#1d4ed8', active: '#93c5fd', textColor: '#ffffff' },
-      { label: 'الرمادي الفاتح', top: '#cbd5e1', bot: '#94a3b8', active: '#f8fafc', textColor: '#0f172a' },
-      { label: 'الأحمر',        top: '#ef4444', bot: '#b91c1c', active: '#fca5a5', textColor: '#ffffff' },
-      { label: 'الأصفر',        top: '#eab308', bot: '#ca8a04', active: '#fde047', textColor: '#1e293b' },
-      { label: 'البنفسجي',      top: '#a855f7', bot: '#7e22ce', active: '#d8b4fe', textColor: '#ffffff' },
-      { label: 'البرتقالي',     top: '#f97316', bot: '#c2410c', active: '#fdba74', textColor: '#ffffff' },
-      { label: 'الأزرق الداكن', top: '#1e3a8a', bot: '#172554', active: '#60a5fa', textColor: '#ffffff' },
-      { label: 'الفيوليت',      top: '#7c3aed', bot: '#5b21b6', active: '#c4b5fd', textColor: '#ffffff' }
+      { label: 'Grün',       top: '#22c55e', bot: '#15803d', active: '#4ade80', textColor: '#ffffff' },
+      { label: 'Braun',      top: '#92400e', bot: '#78350f', active: '#fbbf24', textColor: '#ffffff' },
+      { label: 'Blau',       top: '#3b82f6', bot: '#1d4ed8', active: '#93c5fd', textColor: '#ffffff' },
+      { label: 'Hellgrau',   top: '#cbd5e1', bot: '#94a3b8', active: '#f8fafc', textColor: '#0f172a' },
+      { label: 'Rot',        top: '#ef4444', bot: '#b91c1c', active: '#fca5a5', textColor: '#ffffff' },
+      { label: 'Gelb',       top: '#eab308', bot: '#ca8a04', active: '#fde047', textColor: '#1e293b' },
+      { label: 'Lila',       top: '#a855f7', bot: '#7e22ce', active: '#d8b4fe', textColor: '#ffffff' },
+      { label: 'Orange',     top: '#f97316', bot: '#c2410c', active: '#fdba74', textColor: '#ffffff' },
+      { label: 'Dunkelblau', top: '#1e3a8a', bot: '#172554', active: '#60a5fa', textColor: '#ffffff' },
+      { label: 'Violett',    top: '#7c3aed', bot: '#5b21b6', active: '#c4b5fd', textColor: '#ffffff' }
     ];
 
     const DATA_KEY = 'lagerbestand_data_v18';
@@ -1511,7 +1512,7 @@
       const col = getColumnById(colId);
       if (!col) return;
       editingColId = colId;
-      document.getElementById('edit-col-title').textContent = `تغيير العمود: ${col.name}`;
+      document.getElementById('edit-col-title').textContent = `Spalte ändern: ${col.name}`;
       const input = document.getElementById('edit-col-name-input');
       input.value = col.name;
       const colorIdx = findColorIndexByTop(col.colorTop);
@@ -1545,7 +1546,7 @@
       saveColumns(true);
       renderTable();
       playAddBeep();
-      document.getElementById('edit-col-title').textContent = `تغيير العمود: ${col.name}`;
+      document.getElementById('edit-col-title').textContent = `Spalte ändern: ${col.name}`;
       renderPresetNamesTo('edit-preset-names', col.name, 'applyEditPresetNameInstant');
       renderColorChoicesTo('edit-color-choices', findColorIndexByTop(col.colorTop), 'applyEditColorInstant');
     }
